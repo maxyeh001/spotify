@@ -734,11 +734,11 @@
     <div class="topbar catalog-ui">
       <div class="search-group">
         <div class="search-tabs" role="group" aria-label="Choose what to search">
-          <button type="button" id="tabSearchArtists" class="on" aria-pressed="true">Artists</button>
-          <button type="button" id="tabSearchTracks" aria-pressed="false">Titles &amp; tags</button>
+          <button type="button" id="tabSearchTracks" class="on" aria-pressed="true">Titles &amp; tags</button>
+          <button type="button" id="tabSearchArtists" aria-pressed="false">Artists</button>
         </div>
-        <label class="search" id="artistSearchBox"><span>♡</span><input id="artistSearchInput" type="search" placeholder="Search artists — names only…" aria-label="Search artists by name only"></label>
-        <label class="search" id="trackSearchBox" hidden><span>⌕</span><input id="searchInput" type="search" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
+        <label class="search" id="artistSearchBox" hidden><span>♡</span><input id="artistSearchInput" type="search" placeholder="Search artists — names only…" aria-label="Search artists by name only"></label>
+        <label class="search" id="trackSearchBox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
       </div>
       <button class="pill-btn" id="tagToggle" type="button">🏷 Tags <span id="tagBadge"></span></button>
       <button class="pill-btn" id="moreFiltersBtn" type="button" aria-expanded="false" aria-controls="moreFiltersPanel">More filters ▾</button>
@@ -1001,10 +1001,10 @@
       </header>
       <div class="content">
         <div class="search-tabs" role="group" aria-label="Choose what to search">
-          <button type="button" id="mTabArtists" class="on" aria-pressed="true">Artists</button>
-          <button type="button" id="mTabTracks" aria-pressed="false">Titles &amp; tags</button>
+          <button type="button" id="mTabTracks" class="on" aria-pressed="true">Titles &amp; tags</button>
+          <button type="button" id="mTabArtists" aria-pressed="false">Artists</button>
         </div>
-        <label class="m-search-wrap"><span>⌕</span><input id="mSearchInput" type="search" placeholder="Search artists — names only…" aria-label="Search artists by name only"></label>
+        <label class="m-search-wrap"><span>⌕</span><input id="mSearchInput" type="search" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
         <div class="thead" aria-hidden="true"><span style="text-align:center">#</span><span>Title</span><span class="r plays-h">Plays</span><span class="r">Time</span><span></span></div>
         <div id="mSearchRows"></div>
       </div>
@@ -1132,7 +1132,7 @@ var THEMES = [
 var currentMood = "All", currentQuery = "", currentTitleQuery = "", selectedTags = new Set();
 var currentList = ALL.slice(), currentIdx = -1, currentPlayList = ALL, liked = new Set();
 var sortMode = "popular", browseView = "4", browseLimit = 48, browseFilter = null;
-var avLimit = 150, mainLimit = 40, tagPageLimit = 40, mSearchMode = "artists";
+var avLimit = 150, mainLimit = 40, tagPageLimit = 40, mSearchMode = "tracks";
 var trending = DATA.artists.slice(0,6).map(function(a){ return {id:a.tracks[0].id, title:a.tracks[0].title, img:a.tracks[0].img, src:a.tracks[0].src, artist:a.name, avatar:a.avatar, slug:a.slug}; });
 var tagPageList = ALL.slice(), mSearchList = [];
 var currentArtist = null, shareTarget = null, bannerTimer = null, bannerIdx = 0;
@@ -1335,12 +1335,21 @@ function renderTrackRows(){
   markNowRow();
 }
 $("showAllBtn").addEventListener("click", function(){ mainLimit = Math.min(currentList.length, 500); renderTrackRows(); });
+/* Titles & tags search haystack: track title + the mood/tag names that apply
+   to the track (a mood applies when one of its keywords is in the title).
+   Never the artist name — artist names belong to the Artists tab only. */
+function trackHay(t){
+  var tl = t.title.toLowerCase();
+  var tags = [];
+  MOODS.forEach(function(m){ if(m[1] && m[1].some(function(k){ return tl.indexOf(k) > -1; })) tags.push(m[0]); });
+  return (t.title + " " + tags.join(" ")).toLowerCase();
+}
 function applyFilter(){
   var q = currentQuery.trim().toLowerCase();
   var tq = currentTitleQuery.trim().toLowerCase();
   var mood = MOODS.find(function(m){ return m[0] === currentMood; });
   currentList = ALL.filter(function(t){
-    var hay = (t.title + " " + t.artist).toLowerCase();
+    var hay = trackHay(t);
     if(q && hay.indexOf(q) === -1) return false;
     if(tq && t.title.toLowerCase().indexOf(tq) === -1) return false;
     if(mood && mood[1] && !mood[1].some(function(k){ return t.title.toLowerCase().indexOf(k) > -1; })) return false;
@@ -1564,7 +1573,7 @@ function setMSearchTab(mode){
   $("mTabArtists").setAttribute("aria-pressed", artists ? "true" : "false");
   $("mTabTracks").classList.toggle("on", !artists);
   $("mTabTracks").setAttribute("aria-pressed", !artists ? "true" : "false");
-  $("mSearchInput").placeholder = artists ? "Search artists — names only…" : "Search titles — e.g. sleepy boyfriend…";
+  $("mSearchInput").placeholder = artists ? "Search artists — names only…" : "Search titles & tags…";
   renderMSearch();
 }
 $("mTabArtists").addEventListener("click", function(){ setMSearchTab("artists"); });
@@ -1579,7 +1588,7 @@ function renderMSearch(){
     hits.slice(0, 24).forEach(function(a){ wrap.appendChild(makeShelfCard(a)); });
   } else {
     if(!q) return;
-    mSearchList = ALL.filter(function(t){ return (t.title + " " + t.artist).toLowerCase().indexOf(q) > -1; }).slice(0, 60);
+    mSearchList = ALL.filter(function(t){ return trackHay(t).indexOf(q) > -1; }).slice(0, 60);
     mSearchList.forEach(function(t, i){ wrap.appendChild(makeRow(t, i, "msearch")); });
   }
   markNowRow();
@@ -1751,7 +1760,8 @@ document.addEventListener("click", function(e){
 
 $("thPlay").addEventListener("click", function(){ if(currentList.length) playTrack("main", 0); });
 
-/* init */
+/* init — Titles & tags is the default search tab (same as GF, Dec 8, 2026) */
+setSearchTab("tracks");
 renderLib();
 renderShelves();
 renderNewFav();
