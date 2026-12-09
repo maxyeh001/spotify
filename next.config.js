@@ -26,20 +26,25 @@ const nextConfig = {
   // /artists/popular, /songs/popular). API routes are left alone.
   // Blog (Dec 8, 2026): real static pages at /blog and /blog/<post>, served
   // from public/assets/blog/.
-  // WHY afterFiles (fixed Dec 8, 2026): with these rules in beforeFiles,
-  // the /:path* catch-all swallowed /blog AND /assets/blog/* even though an
-  // /assets/:path* identity rewrite came first — Vercel served the SPA for
-  // every blog URL. In afterFiles the filesystem is checked FIRST, so real
-  // public files (/assets/blog/*.html, images, etc.) are served directly
-  // and the catch-all only fires for paths with no file. No identity
-  // rewrite is needed (or trusted) for static files.
+  // WHY afterFiles for the rest (fixed Dec 8, 2026): with these rules in
+  // beforeFiles, the /:path* catch-all swallowed /blog AND /assets/blog/*
+  // even though an /assets/:path* identity rewrite came first — Vercel
+  // served the SPA for every blog URL. In afterFiles the filesystem is
+  // checked FIRST, so real public files (/assets/blog/*.html, images, etc.)
+  // are served directly and the catch-all only fires for paths with no
+  // file. No identity rewrite is needed (or trusted) for static files.
+  // The "/" rule stays in beforeFiles: the old app's root page is
+  // pre-rendered, and a pre-rendered page is served before afterFiles
+  // runs, so only beforeFiles can send "/" to the SPA.
   async rewrites() {
     return {
+      beforeFiles: [
+        { source: "/", destination: "/index.html" },
+      ],
       afterFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
         { source: "/blog", destination: "/assets/blog/index.html" },
         { source: "/blog/:slug", destination: "/assets/blog/:slug.html" },
-        { source: "/", destination: "/index.html" },
         { source: "/:path*", destination: "/index.html" },
       ],
     };
