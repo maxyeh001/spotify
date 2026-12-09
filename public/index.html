@@ -691,6 +691,13 @@
     .m-search-wrap input::placeholder{color:var(--faint)}
     .lib-rows{margin-top:12px;display:flex;flex-direction:column}
   }
+  /* Cross-site link bar — slim pink bar at the very top linking to the male version */
+  .crosslink-bar{position:relative;z-index:70;background:var(--pink);color:#fff;text-align:center;padding:9px 16px;font-size:14px;line-height:1.4;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  .crosslink-bar span{font-weight:700;opacity:.95}
+  .crosslink-bar a{color:#fff;font-weight:900;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;white-space:nowrap}
+  .crosslink-bar a:hover{color:#ffe4ec;text-decoration-thickness:2px}
+  .crosslink-bar a:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+  @media(max-width:560px){.crosslink-bar{font-size:13.5px;padding:8px 12px}}
 
   /* ===== Boyfriend extras: blue petals, chips, banner dots, toast, eq bars ===== */
   .petal{position:fixed;top:-24px;z-index:1;width:13px;height:10px;background:#6ea8ff;border-radius:12px 2px 12px 2px;opacity:.16;animation:fall linear infinite;pointer-events:none}
@@ -710,6 +717,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232f6fed'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E%E5%BD%BC%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
+<div class="crosslink-bar" role="navigation" aria-label="Switch to Boyfriend ASMR"><span>Looking for the male version?</span> <a href="https://www.boyfriendasmr.com/">Boyfriend ASMR →</a></div>
 <div class="petals" aria-hidden="true" id="petals"></div>
 
 <div class="cross-link-bar">Looking for the female version? <a href="https://www.girlfriendasmr.com/">🌸 Girlfriend ASMR →</a></div>
@@ -723,6 +731,7 @@
         <a href="#asmr-h"><span class="ic">♡</span> ASMR boys</a>
         <a href="#tracks-h"><span class="ic">♪</span> Tracks</a>
         <a href="#" id="navTags"><span class="ic">#</span> Tags</a>
+        <a href="/blog" id="navBlog"><span class="ic">✎</span> Blog</a>
         <a href="#themes-h"><span class="ic">☰</span> Tonight's themes</a>
       </nav>
     </div>
@@ -1115,17 +1124,129 @@ function calFirst(list){ if(!CAL) return list; return [CAL].concat(list.filter(f
 
 /* title -> URL slug, same shape as the old site's /<artist-slug>/<track-slug> links */
 function slugify(s){ return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+/* Tags — the full tag cloud (male version of GF's 85), ordered by how many
+   BF tracks match. Counts are computed at runtime from these same keywords,
+   so the number on each pill is exactly how many tracks that tag matches.
+   Keywords are matched as substrings of the track title, same as the filter. */
 var MOODS = [
   ["All", null],
-  ["Sleep", ["sleep", "asleep", "bed", "night", "tired"]],
+  ["M4F", ["m4f"]],
+  ["Sleep Aid", ["sleep", "asleep", "bed", "night", "tired"]],
+  ["Roleplay", ["roleplay"]],
+  ["Comfort", ["comfort", "caring", "sick", "anxiety", "sad", "cry"]],
+  ["Kissing", ["kiss"]],
+  ["Cuddling", ["cuddl", "spoon", "snuggl", "hold"]],
+  ["M4A", ["m4a"]],
+  ["Mdom", ["mdom", "dominat"]],
+  ["Audio", ["audio"]],
+  ["Script Fill", ["script"]],
+  ["M4M", ["m4m"]],
+  ["Breeding", ["breed", "impreg", "pregnant"]],
+  ["Jealous / Possessive", ["jealous", "possessive"]],
+  ["Teasing", ["teas"]],
+  ["Daddy", ["daddy"]],
+  ["Creampie", ["creampie"]],
+  ["Msub", ["msub", "submissive"]],
+  ["Best Friend", ["best friend"]],
+  ["Aftercare", ["aftercare", "aftercuddle"]],
+  ["Begging", ["begging", "begs"]],
+  ["Ramblefap", ["ramble"]],
+  ["Praise", ["praise", "good boy", "proud"]],
+  ["Gentle", ["gentle", "tender"]],
+  ["Cunnilingus", ["cunnilingus", "eating you out", "eat you out", "pussy licking"]],
+  ["Wet Sounds", ["wet"]],
+  ["Brother", ["brother"]],
+  ["Confession", ["confess"]],
+  ["Morning / Wake Up", ["morning", "wake up", "waking up"]],
+  ["Blowjob", ["blowjob", "blow job"]],
+  ["Roommate", ["roommate"]],
+  ["Boyfriend / BFE", ["bfe", "boyfriend experience"]],
+  ["Fingering", ["finger"]],
+  ["Yandere", ["yandere"]],
+  ["Shy", ["shy"]],
+  ["Brat", ["brat"]],
+  ["Holiday", ["holiday", "christmas", "halloween", "valentine"]],
+  ["Degradation", ["degrad"]],
+  ["Moaning", ["moan"]],
+  ["Teacher / School", ["teacher", "school", "professor", "class"]],
+  ["Good Girl", ["good girl"]],
+  ["L-Bombs", ["l-bomb", "l bomb"]],
+  ["Whimpering", ["whimper"]],
+  ["Bully", ["bully"]],
+  ["Whispering", ["whisper", "soft spoken", "soft-spoken"]],
+  ["Boss / Coworker", ["boss", "coworker", "co-worker"]],
+  ["Spanking", ["spank"]],
+  ["Husband", ["husband"]],
+  ["Edging", ["edging", "edge"]],
+  ["First Time", ["first time"]],
+  ["Riding", ["riding", "ride me", "ride you"]],
+  ["Mommy", ["mommy"]],
+  ["Vampire", ["vampire"]],
+  ["Virginity", ["virgin"]],
+  ["Fantasy", ["fantasy"]],
+  ["Masturbation", ["masturbat"]],
+  ["Shower / Bath", ["shower", "bath"]],
+  ["Anal", ["anal"]],
+  ["Ex-Boyfriend", ["ex-boyfriend", "ex boyfriend"]],
+  ["MM4F", ["mm4f"]],
+  ["Good Boy", ["good boy"]],
+  ["Sex Toys", ["sex toy", "vibrator", "dildo"]],
+  ["JOI", ["joi"]],
+  ["Handjob", ["handjob", "hand job"]],
+  ["Monster Boy", ["monster"]],
+  ["Fsub", ["fsub"]],
+  ["Catboy", ["catboy", "cat boy"]],
+  ["Sister", ["sister"]],
+  ["Goth", ["goth"]],
+  ["Free Use", ["free use"]],
+  ["DILF", ["dilf"]],
+  ["Incubus", ["incubus"]],
+  ["Countdown", ["countdown", "count down"]],
+  ["Wife", ["wife"]],
+  ["Fdom", ["fdom"]],
+  ["Nurse / Doctor", ["nurse", "doctor"]],
+  ["Maid", ["maid"]],
+  ["Hypnosis", ["hypno"]],
+  ["Squirting", ["squirt"]],
+  ["Strap-On", ["strap-on", "strap on"]],
+  ["Succubus", ["succubus"]],
+  ["F4F", ["f4f"]],
+  ["Butler", ["butler"]],
+  ["Catgirl", ["catgirl", "cat girl"]],
+  ["Tomboy", ["tomboy"]],
+  ["F4M", ["f4m"]],
+  ["F4A", ["f4a"]]
+];
+/* The main filter row stays short — just the core moods, like before.
+   The full cloud lives on the Tags page. */
+var CHIPS = [
+  ["All", null],
+  ["Sleep Aid", ["sleep", "asleep", "bed", "night", "tired"]],
   ["Comfort", ["comfort", "caring", "sick", "anxiety", "sad", "cry"]],
   ["Cuddling", ["cuddl", "spoon", "snuggl", "hold"]],
   ["Whispering", ["whisper", "soft spoken", "soft-spoken"]],
   ["Praise", ["praise", "good boy", "proud"]],
-  ["Aftercare", ["aftercare"]],
-  ["Jealous", ["jealous", "possessive"]],
+  ["Aftercare", ["aftercare", "aftercuddle"]],
+  ["Jealous / Possessive", ["jealous", "possessive"]],
   ["Roleplay", ["roleplay"]]
 ];
+/* tag counts — computed once from the same keywords the filter uses,
+   so the number on each pill is exactly how many tracks that tag matches */
+var TAGCOUNTS = null;
+function tagCount(name){
+  if(!TAGCOUNTS){
+    TAGCOUNTS = {};
+    MOODS.slice(1).forEach(function(m){
+      var n = 0, keys = m[1] || [];
+      ALL.forEach(function(t){
+        var tl = t.title.toLowerCase();
+        if(keys.some(function(k){ return tl.indexOf(k) > -1; })) n++;
+      });
+      TAGCOUNTS[m[0]] = n;
+    });
+  }
+  return TAGCOUNTS[name] || 0;
+}
 var SPIRIT_CHARS = ["Vampire","Demon","Elf","Ghost","Kitsune","Dragon","Merman","Phoenix","Moon spirit","Star spirit","Cloud spirit","Snow spirit","Wind spirit","Wolf spirit","Axolotl spirit","Constellation spirit","Emerald gem spirit","Spirit guide","Dream weaver","Shapeshifter","Wizard","Hypnotist"];
 var EVERYDAY_CHARS = ["Medium guy","Nerdy guy","Teacher","Doctor","Barista","Baker","Gardener","Photographer","Farmer","Cozy reader","Storyteller","Shy bookworm","Shy bunny boy","Mouse boy","Teddy bear","Sheep boy","Candle maker","Florist","Pastry chef","Soda jerk"];
 var NEW_BOYS = ["HereafterJae","Sol Somnis VO","Ricky ASMR","NezumeeVA","x-0001","bbyorionn","VocalNSFW","LonelyFansPm","ZephyrusFefnir","josh_gw"];
@@ -1261,11 +1382,14 @@ function currentBrowseList(){
   if(browseFilter) return browseFilter.list();
   return sortedArtists(sortMode);
 }
+/* Browse-all layout switcher — 4 per row (default), 8 per row (smaller
+   cards), or List (compact name rows, no portraits — like GF). The choice
+   is kept in localStorage so it survives leaving and coming back. */
+try{ var _savedView = localStorage.getItem("bf-browse-view"); if(_savedView === "8" || _savedView === "list" || _savedView === "4") browseView = _savedView; }catch(e){}
 function applyBrowseView(){
   var g = $("browseGrid");
-  if(browseView === "8") g.style.gridTemplateColumns = "repeat(8,minmax(0,1fr))";
-  else if(browseView === "list") g.style.gridTemplateColumns = "repeat(1,minmax(0,1fr))";
-  else g.style.gridTemplateColumns = "";
+  g.classList.toggle("cols-8", browseView === "8");
+  g.classList.toggle("list", browseView === "list");
   document.querySelectorAll(".view-switch button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.view === browseView ? "true" : "false"); });
 }
 function renderBrowse(){
@@ -1273,6 +1397,16 @@ function renderBrowse(){
   $("browseCount").textContent = list.length + " boys" + (browseFilter ? " — " + browseFilter.title : " — sorted by " + (sortMode === "az" ? "name A–Z" : "most tracks"));
   var g = $("browseGrid"); g.innerHTML = "";
   list.slice(0, browseLimit).forEach(function(a){
+    if(browseView === "list"){
+      var row = document.createElement("div"); row.className = "browse-row";
+      row.innerHTML = '<span class="card-play" role="button" tabindex="0">▶</span><a class="row-name" href="https://www.boyfriendasmr.com/artist/' + esc(a.slug || "") + '">' + esc(a.name) + '</a><span class="row-meta">' + a.total + ' tracks • ' + esc(a.char || "ASMR") + '</span>';
+      var pb = row.querySelector(".card-play");
+      pb.addEventListener("click", function(){ playArtistTop(a.name); });
+      pb.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); playArtistTop(a.name); } });
+      row.querySelector(".row-name").addEventListener("click", function(e){ e.preventDefault(); showArtist(a.name); });
+      g.appendChild(row);
+      return;
+    }
     var c = document.createElement("button"); c.className = "browse-card"; c.type = "button";
     c.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="" loading="lazy"><h3>' + esc(a.name) + '</h3><p>' + a.total + ' tracks • ' + esc(a.char || "ASMR") + '</p>';
     c.addEventListener("click", function(){ showArtist(a.name); });
@@ -1290,7 +1424,11 @@ $("browseAllBtn").addEventListener("click", function(){ openBrowse(null); });
 $("browseClose").addEventListener("click", function(){ $("browseAll").hidden = true; });
 $("browseMore").addEventListener("click", function(){ browseLimit += 48; renderBrowse(); });
 document.querySelectorAll(".view-switch button").forEach(function(b){
-  b.addEventListener("click", function(){ browseView = b.dataset.view; applyBrowseView(); });
+  b.addEventListener("click", function(){
+    browseView = b.dataset.view;
+    try{ localStorage.setItem("bf-browse-view", browseView); }catch(e){}
+    applyBrowseView(); renderBrowse();
+  });
 });
 document.querySelectorAll("[data-seeall]").forEach(function(b){
   b.addEventListener("click", function(){
@@ -1298,6 +1436,12 @@ document.querySelectorAll("[data-seeall]").forEach(function(b){
     openBrowse(sh || null);
   });
 });
+
+/* track share link — same style as GF's /t/<id> rows: the track's own page
+   link under the title, with a Copy button. BF tracks are shared by their
+   old-site URL shape /<artist-slug>/<track-slug> (stable, readable). */
+function trackUrl(t){ return "https://www.boyfriendasmr.com/" + (t.slug || "") + "/" + slugify(t.title); }
+function trackUrlShort(t){ return "boyfriendasmr.com/" + (t.slug || "") + "/" + slugify(t.title); }
 
 /* track rows — GF .trow grid: # / title / plays / time / like */
 function makeRow(t, i, listName){
@@ -1307,10 +1451,18 @@ function makeRow(t, i, listName){
   var isLiked = liked.has(t.id);
   row.innerHTML = '<span class="num"><span class="numtxt">' + (i+1) + '</span><span class="bars"><i></i><i></i><i></i></span></span>'
     + '<span class="tt"><b>' + esc(t.title) + '</b><small>' + esc(t.artist) + '</small>'
-    + '<span class="row-link-wrap"><a class="row-link" href="https://www.boyfriendasmr.com/artist/' + esc(t.slug || "") + '" target="_blank" rel="noopener">boyfriendasmr.com/artist/' + esc(t.slug || "") + '</a></span></span>'
+    + '<span class="row-link-wrap"><a class="row-link" href="' + esc(trackUrl(t)) + '" target="_blank" rel="noopener">' + esc(trackUrlShort(t)) + '</a><button type="button" class="row-copy" aria-label="Copy this track\'s link">Copy</button></span></span>'
     + '<span class="plays r">—</span><span class="dur r">—</span>'
     + '<button class="like' + (isLiked ? ' on' : '') + '" type="button" aria-label="Like this track">' + (isLiked ? '♥' : '♡') + '</button>';
   row.addEventListener("click", function(e){
+    var copyBtn = e.target.closest(".row-copy");
+    if(copyBtn){
+      e.stopPropagation();
+      shareTarget = {kind:"track", name: t.title, url: trackUrl(t), btn: copyBtn};
+      openShareChooser();
+      return;
+    }
+    if(e.target.closest(".row-link")){ e.stopPropagation(); return; }
     var likeBtn = e.target.closest(".like");
     if(likeBtn){
       e.stopPropagation();
@@ -1404,7 +1556,7 @@ $("moreFiltersBtn").addEventListener("click", function(){
 });
 (function(){
   var box = $("filters"); box.innerHTML = "";
-  MOODS.forEach(function(m){
+  CHIPS.forEach(function(m){
     var b = document.createElement("button");
     b.className = "chip" + (m[0] === "All" ? " on" : "");
     b.type = "button"; b.dataset.filter = m[0].toLowerCase(); b.textContent = m[0] === "All" ? "All boys" : m[0];
@@ -1524,9 +1676,12 @@ function renderTagChips(){
   var shown = 0;
   MOODS.slice(1).forEach(function(m){
     if(q && m[0].toLowerCase().indexOf(q) === -1) return;
+    var n = tagCount(m[0]);
+    if(!n) return;
     shown++;
     var b = document.createElement("button");
-    b.className = "tag-chip"; b.type = "button"; b.textContent = m[0];
+    b.className = "tag-chip"; b.type = "button";
+    b.innerHTML = esc(m[0]) + ' <span class="cnt">' + n.toLocaleString() + '</span>';
     b.setAttribute("aria-pressed", selectedTags.has(m[0]) ? "true" : "false");
     b.addEventListener("click", function(){
       if(selectedTags.has(m[0])) selectedTags.delete(m[0]); else selectedTags.add(m[0]);
@@ -1535,7 +1690,7 @@ function renderTagChips(){
     box.appendChild(b);
   });
   $("tagSearchEmpty").hidden = shown > 0;
-  $("tagsCountHead").textContent = q ? "Matching tags" : "All tags";
+  $("tagsCountHead").textContent = q ? "Matching tags" : "All " + shown + " tags";
 }
 function syncTags(){
   renderTagChips(); renderTagPills(); renderTagResults();
@@ -1634,6 +1789,7 @@ document.querySelectorAll(".nav a").forEach(function(a){
   a.addEventListener("click", function(e){
     var href = a.getAttribute("href") || "";
     if(a.id === "navTags"){ e.preventDefault(); showView("tags"); return; }
+    if(a.id === "navBlog"){ return; }
     e.preventDefault();
     showView("home");
     setTimeout(function(){
@@ -1664,7 +1820,14 @@ $("shareChooserClose").addEventListener("click", closeShareChooser);
 $("shareChooserBackdrop").addEventListener("click", closeShareChooser);
 document.querySelectorAll("#trackShareChooser [data-share-src]").forEach(function(b){
   b.addEventListener("click", function(){
-    if(shareTarget) copyText(shareTarget.url, "Link copied ✓");
+    if(shareTarget){
+      copyText(shareTarget.url, "Link copied ✓");
+      var btn = shareTarget.btn;
+      if(btn){
+        btn.textContent = "Copied ✓";
+        setTimeout(function(){ btn.textContent = "Copy"; }, 1800);
+      }
+    }
     closeShareChooser();
   });
 });
@@ -1689,7 +1852,7 @@ function playTrack(listName, idx){
   var meta = $("pMeta"); meta.hidden = false;
   $("pArtistLink").href = "https://www.boyfriendasmr.com/artist/" + (t.slug || "");
   $("pArtistLink").textContent = "u/" + (t.slug || t.artist);
-  $("pAudioLink").href = t.src; $("pAudioLink").textContent = "MP3";
+  $("pAudioLink").href = trackUrl(t); $("pAudioLink").textContent = trackUrlShort(t);
   $("miniFace").src = t.img || t.avatar || "";
   $("miniTitle").textContent = t.title;
   $("miniArtist").textContent = t.artist;
@@ -1700,7 +1863,7 @@ function playTrack(listName, idx){
   $("fpArtistLink").href = "https://www.boyfriendasmr.com/artist/" + (t.slug || "");
   $("fpArtistLink").textContent = "u/" + (t.slug || t.artist);
   $("fpAudioLink").hidden = false;
-  $("fpAudioLink").href = t.src; $("fpAudioLink").textContent = "MP3";
+  $("fpAudioLink").href = trackUrl(t); $("fpAudioLink").textContent = trackUrlShort(t);
   audio.play().catch(function(){});
   markNowRow();
   updatePlayBtn();
@@ -1783,8 +1946,9 @@ renderTagResults();
 showView("home");
 
 /* deep links — old boyfriendasmr.com URLs keep working (Reddit links):
-   /artist/<slug-or-id>, /u/<slug>, /<artist-slug>/<track-slug>,
-   /search, /trending, /artists/popular, /songs/popular */
+   /artist/<slug-or-id>, /u/<slug>, /t/<track id>,
+   /<artist-slug>/<track-slug>, /search, /trending,
+   /artists/popular, /songs/popular */
 (function(){
   var raw = (window.location.pathname || "/").split("/").filter(function(x){ return x; });
   var parts = raw.map(function(x){ try { return decodeURIComponent(x); } catch(e){ return x; } });
@@ -1793,6 +1957,19 @@ showView("home");
   var byIdOrSlug = function(s){ return DATA.artists.find(function(a){ return a.slug === s || a.id === s; }); };
   if(parts[0] === "artist" && parts[1]){ var a = byIdOrSlug(parts[1]); if(a) showArtist(a.name); return; }
   if(parts[0] === "u" && parts[1]){ var a2 = bySlug(parts[1]); if(a2) showArtist(a2.name); return; }
+  /* /t/<track id> — GF-style short track link; BF ids are UUIDs */
+  if(parts[0] === "t" && parts[1]){
+    var tr = ALL.find(function(x){ return String(x.id) === parts[1]; });
+    if(tr){
+      var arT = artistByName(tr.artist);
+      if(arT){
+        showArtist(arT.name);
+        var tiT = arT.tracks.findIndex(function(x){ return String(x.id) === parts[1]; });
+        if(tiT > -1) playTrack("artist", tiT);
+      }
+    }
+    return;
+  }
   if(parts[0] === "search"){ showView("search"); setMSearchTab("tracks"); return; }
   if(parts[0] === "trending" || parts[0] === "songs"){ showHome(); return; }
   if(parts[0] === "artists"){ showHome(); openBrowse(null); return; }

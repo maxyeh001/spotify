@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="The Blue Café Blog — news, updates, and little notes from Boyfriend ASMR." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232f6fed'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E%E5%BD%BC%3C/text%3E%3C/svg%3E" />
+<title>Blog &mdash; Boyfriend ASMR</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZFG6FD4ZK4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZFG6FD4ZK4');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#02060f; --panel:#050f1f; --main:#04101f; --grad1:#0a1e38; --grad2:#071426;
+    --card:#0a1a30; --card-hover:#10263f; --ink:#e8eef7; --muted:#8fa3bd; --faint:#5f748f;
+    --pink:#2f6fed; --pink-strong:#6ea8ff; --pink-soft:#1d3a5f; --pink-tint:#0a1e38;
+    --line:#1d3a5f; --shadow:0 10px 30px rgba(0,0,0,.5); --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;overflow-x:hidden}
+  ::selection{background:var(--pink);color:#fff}
+  .petals{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+  .petal{position:absolute;top:-20px;width:13px;height:10px;background:var(--pink-soft);border-radius:12px 2px 12px 2px;opacity:.22;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(105vh) translateX(60px) rotate(320deg)}}
+  @media (prefers-reduced-motion: reduce){ .petal{animation:none;display:none} }
+  .wrap{max-width:980px;margin:0 auto;padding:10px}
+  .site-head{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  .brand .dot{width:30px;height:30px;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-size:15px;flex:none}
+  .brand b{font-size:17px;line-height:1.15}
+  .brand small{display:block;color:var(--pink-strong);font-weight:700;font-size:11.5px;font-family:"Noto Sans JP",sans-serif;letter-spacing:.14em}
+  .site-head nav{margin-left:auto;display:flex;gap:6px}
+  .site-head nav a{color:var(--muted);text-decoration:none;font-weight:700;font-size:15px;padding:9px 12px;border-radius:9px}
+  .site-head nav a:hover{color:var(--ink);background:rgba(47,111,237,.12)}
+  .site-head nav a.on{color:var(--pink-strong);background:var(--pink-tint)}
+  .main{background:linear-gradient(180deg,var(--grad1) 0,var(--grad2) 250px,var(--main) 440px);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-top:10px}
+  .hero-head{padding:26px 24px 22px}
+  .kicker{font-size:13px;font-weight:900;letter-spacing:.04em}
+  .kicker span{font-family:"Noto Sans JP",sans-serif;color:var(--pink-strong);margin-left:8px;letter-spacing:.2em}
+  h1{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(38px,5.6vw,64px);line-height:1.02;margin:6px 0 10px;letter-spacing:-.01em}
+  .hero-sub{color:var(--muted);margin:8px 0 0;max-width:560px;font-size:15px}
+  .content{padding:6px 24px 30px}
+  .blog-card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:14px;box-shadow:0 3px 10px rgba(47,111,237,.08);text-decoration:none;color:inherit}
+  .blog-card:hover{background:var(--card-hover);border-color:var(--pink-soft)}
+  .blog-card .bmeta{color:var(--pink-strong);font-size:12.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+  .blog-card h3{margin:7px 0 6px;font-size:21px;line-height:1.25}
+  .blog-card p{margin:0;color:var(--muted);font-size:14.5px}
+  .blog-card .readmore{color:var(--pink-strong);font-weight:800;font-size:14px;display:inline-block;margin-top:10px}
+  .av-top{padding:22px 20px 0}
+  .back-btn{display:inline-block;background:var(--card);border:1px solid var(--pink-soft);color:var(--pink-strong);font-weight:800;border-radius:999px;padding:9px 18px;min-height:40px;font-size:14px;text-decoration:none}
+  .back-btn:hover{background:var(--pink-tint)}
+  article{margin-top:20px}
+  .post-meta{color:var(--pink-strong);font-size:12.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin:0}
+  h1.post-title{font-size:30px;margin:8px 0 14px;line-height:1.2;font-weight:900}
+  .blog-post-body{max-width:700px}
+  .blog-post-body p{color:var(--ink);font-size:16px;line-height:1.75;margin:0 0 16px}
+  .blog-post-body p.lede{font-size:18px}
+  .blog-post-body a{color:var(--pink-strong);font-weight:700;text-decoration:none}
+  .blog-post-body a:hover{text-decoration:underline}
+  .blog-post-body h2{font-size:21px;margin:26px 0 10px}
+  .post-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  footer{color:var(--faint);font-size:13px;text-align:center;margin-top:40px;padding-bottom:26px}
+  @media(max-width:560px){ .content{padding:6px 16px 26px} .hero-head{padding:20px 16px 18px} }
+</style>
+</head>
+<body>
+<div class="petals" aria-hidden="true" id="petals"></div>
+<div class="wrap">
+  <header class="site-head">
+    <a class="brand" href="/" aria-label="Boyfriend ASMR — go to home page"><span class="dot">&#24444;</span><b>Boyfriend ASMR<small>&#12508;&#12540;&#12452;&#12501;&#12524;&#12531;&#12489; ASMR</small></b></a>
+    <nav aria-label="Main">
+      <a href="/">&#8962; Home</a>
+      <a href="/blog" class="on" aria-current="page">&#9998; Blog</a>
+    </nav>
+  </header>
+
+  <div class="main">
+    <header class="hero-head">
+      <div class="kicker">Blog <span>&#12502;&#12525;&#12464;</span></div>
+      <h1>The Blue Caf&eacute; Blog</h1>
+      <p class="hero-sub">News, updates, and little notes from Boyfriend ASMR &mdash; new boys, new features, and what&rsquo;s coming next.</p>
+    </header>
+    <div class="content">
+      <a class="blog-card" href="welcome-we-are-live.html">
+        <span class="bmeta">Announcement &bull; December 8, 2026</span>
+        <h3>Welcome to Boyfriend ASMR &mdash; We&rsquo;re Live! &#128153;</h3>
+        <p>The doors are open. Boyfriend ASMR has officially launched &mdash; a free, Spotify-style home for boyfriend ASMR with 113 artists and 10,621 tracks, all in one place.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="what-is-boyfriend-asmr.html">
+        <span class="bmeta">Guide &bull; December 8, 2026</span>
+        <h3>What Is Boyfriend ASMR? A Beginner&rsquo;s Guide</h3>
+        <p>A voice artist plays the part of a caring boyfriend &mdash; welcoming you home, comforting you, cuddling you to sleep. What boyfriend ASMR is, where it came from, and how to find your first favourite voice.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="how-to-listen-to-boyfriend-asmr.html">
+        <span class="bmeta">Guide &bull; December 8, 2026</span>
+        <h3>How to Listen to Boyfriend ASMR: Headphones, Volume, and Finding Your Favorite Voice</h3>
+        <p>Headphones or speakers? How loud is too loud? And how do you find the one voice you&rsquo;ll come back to every night? A practical guide to listening to boyfriend ASMR well.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="boyfriend-asmr-for-sleep.html">
+        <span class="bmeta">Guide &bull; December 8, 2026</span>
+        <h3>Boyfriend ASMR for Sleep: How to Choose a Sleep-Aid Audio</h3>
+        <p>Soft whispering, slow pacing, and a voice that stays close while you drift off &mdash; how sleep-aid boyfriend ASMR works, and how to pick the right artist and track for your wind-down routine.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="boyfriend-asmr-for-anxiety.html">
+        <span class="bmeta">Guide &bull; December 8, 2026</span>
+        <h3>Boyfriend ASMR for Anxiety: How a Soft Voice Calms Your Mind</h3>
+        <p>When your mind won&rsquo;t stop racing, a soft voice close in your ears can give it something kinder to hold onto. How boyfriend ASMR helps with anxiety, what to look for in a calming track, and a simple routine for hard moments.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="best-boyfriend-asmr-roleplays-to-fall-asleep-to.html">
+        <span class="bmeta">Roundup &bull; December 8, 2026</span>
+        <h3>Best Boyfriend ASMR Roleplays to Fall Asleep To</h3>
+        <p>Cuddling you to sleep, whispered goodnights, and being looked after at the end of a long day &mdash; the boyfriend ASMR roleplay styles that work best at bedtime, and how to build a sleep shelf of your own.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="what-do-m4a-m4f-m4m-mean.html">
+        <span class="bmeta">Glossary &bull; December 8, 2026</span>
+        <h3>What Do M4A, M4F and M4M Mean? ASMR Audience Tags Explained</h3>
+        <p>M4A, M4F, M4M, MM4F &mdash; the little codes in ASMR titles say who is speaking and who the audio is made for. A plain-English guide to the audience tags used across the whole catalog.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <a class="blog-card" href="boyfriend-asmr-vs-girlfriend-asmr.html">
+        <span class="bmeta">Guide &bull; December 8, 2026</span>
+        <h3>Boyfriend ASMR vs Girlfriend ASMR: What&rsquo;s the Difference?</h3>
+        <p>Boyfriend ASMR and girlfriend ASMR come from the same family of comfort audio &mdash; so what actually differs? The voices, the scenarios, the audience codes, and how to tell which one you&rsquo;ll love.</p>
+        <span class="readmore">Read post &rarr;</span>
+      </a>
+      <footer>Deep blue petals, soft voices, and a boy who's happy you're home. Okaeri. &#9825;<br><span style="opacity:.75">Boyfriend ASMR — the male version of Girlfriend ASMR</span></footer>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var wrap = document.getElementById("petals");
+  for(var i = 0; i < 12; i++){
+    var p = document.createElement("span"); p.className = "petal";
+    p.style.left = (Math.random()*100) + "%";
+    p.style.animationDuration = (10 + Math.random()*10) + "s";
+    p.style.animationDelay = (-Math.random()*12) + "s";
+    p.style.transform = "scale(" + (0.6 + Math.random()*0.9) + ")";
+    wrap.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
