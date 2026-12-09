@@ -26,8 +26,8 @@ const nextConfig = {
   // /artists/popular, /songs/popular). API routes are left alone.
   // Blog (Dec 8, 2026): real static pages at /blog and /blog/<post>, served
   // from public/assets/blog/.
-  // WHY afterFiles for the rest (fixed Dec 8, 2026): with these rules in
-  // beforeFiles, the /:path* catch-all swallowed /blog AND /assets/blog/*
+  // WHY afterFiles for the catch-all (fixed Dec 8, 2026): with these rules
+  // in beforeFiles, the /:path* catch-all swallowed /blog AND /assets/blog/*
   // even though an /assets/:path* identity rewrite came first — Vercel
   // served the SPA for every blog URL. In afterFiles the filesystem is
   // checked FIRST, so real public files (/assets/blog/*.html, images, etc.)
@@ -41,19 +41,47 @@ const nextConfig = {
   // they were added here (found Dec 8, 2026 live check). Dynamic routes
   // (/artist/<slug>, /<artist>/<track>, /u/<slug>, /t/<id>) are NOT
   // pre-rendered, so the afterFiles catch-all handles them fine.
+  // Track OG pages (Dec 8, 2026, mirrors GF's app/t/[id]/route.ts): the
+  // SPA serves one generic title for every URL, so Reddit/Discord showed
+  // "Boyfriend ASMR — Free Boyfriend ASMR Audio & Roleplays" for track
+  // links. app/api/og-track/route.ts renders a real per-track SEO page
+  // (title, og:title/description/image/audio, JSON-LD) from
+  // public/assets/bf-og-catalog.json. /t/<uuid> goes there for everyone
+  // (browsers get an instant JS redirect to the track's slug URL, like
+  // GF). Slug track links (/professor-cal/<track>) go there ONLY for
+  // crawlers (user-agent rule) — browsers must keep getting the SPA, or
+  // the OG page would redirect a slug URL to itself and loop. The blog,
+  // artist and /u rules sit above the crawler rule so crawlers fetching
+  // those pages never land in the OG handler.
   async rewrites() {
     return {
       beforeFiles: [
+        { source: "/api/:path*", destination: "/api/:path*" },
+        { source: "/blog", destination: "/assets/blog/index.html" },
+        { source: "/blog/:slug", destination: "/assets/blog/:slug.html" },
         { source: "/", destination: "/index.html" },
         { source: "/search", destination: "/index.html" },
         { source: "/trending", destination: "/index.html" },
         { source: "/artists/popular", destination: "/index.html" },
         { source: "/songs/popular", destination: "/index.html" },
+        { source: "/artist/:slug", destination: "/index.html" },
+        { source: "/u/:slug", destination: "/index.html" },
+        { source: "/t/:id", destination: "/api/og-track?id=:id" },
+        {
+          source: "/:artist/:track",
+          has: [
+            {
+              type: "header",
+              key: "user-agent",
+              value:
+                "(?i)(redditbot|facebookexternalhit|twitterbot|discordbot|slackbot|telegrambot|linkedinbot|whatsapp|googlebot|bingbot|duckduckbot|applebot|pinterestbot)",
+            },
+          ],
+          destination: "/api/og-track?artist=:artist&track=:track",
+        },
       ],
       afterFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
-        { source: "/blog", destination: "/assets/blog/index.html" },
-        { source: "/blog/:slug", destination: "/assets/blog/:slug.html" },
         { source: "/:path*", destination: "/index.html" },
       ],
     };
