@@ -48,11 +48,14 @@ const nextConfig = {
   // (title, og:title/description/image/audio, JSON-LD) from
   // public/assets/bf-og-catalog.json. /t/<uuid> goes there for everyone
   // (browsers get an instant JS redirect to the track's slug URL, like
-  // GF). Slug track links (/professor-cal/<track>) go there ONLY for
-  // crawlers (user-agent rule) — browsers must keep getting the SPA, or
-  // the OG page would redirect a slug URL to itself and loop. The blog,
-  // artist and /u rules sit above the crawler rule so crawlers fetching
-  // those pages never land in the OG handler.
+  // GF). NOTE Dec 8, 2026 ~10:15 PM: a crawler-only rewrite for slug
+  // track links (/:artist/:track + a user-agent `has` regex) was REMOVED
+  // the same night it was added — after that push every /api route
+  // returned 500 (including old routes like /api/trending that had
+  // worked), so the `has` regex is the prime suspect. Do NOT re-add a
+  // `has` user-agent rewrite without testing it on a preview deploy
+  // first. Slug-link OG for crawlers is still unsolved; the /t/<uuid>
+  // form works via the handler below.
   async rewrites() {
     return {
       beforeFiles: [
@@ -67,18 +70,6 @@ const nextConfig = {
         { source: "/artist/:slug", destination: "/index.html" },
         { source: "/u/:slug", destination: "/index.html" },
         { source: "/t/:id", destination: "/api/og-track?id=:id" },
-        {
-          source: "/:artist/:track",
-          has: [
-            {
-              type: "header",
-              key: "user-agent",
-              value:
-                "(?i)(redditbot|facebookexternalhit|twitterbot|discordbot|slackbot|telegrambot|linkedinbot|whatsapp|googlebot|bingbot|duckduckbot|applebot|pinterestbot)",
-            },
-          ],
-          destination: "/api/og-track?artist=:artist&track=:track",
-        },
       ],
       afterFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
