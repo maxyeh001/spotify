@@ -35,11 +35,20 @@ const nextConfig = {
   // file. No identity rewrite is needed (or trusted) for static files.
   // The "/" rule stays in beforeFiles: the old app's root page is
   // pre-rendered, and a pre-rendered page is served before afterFiles
-  // runs, so only beforeFiles can send "/" to the SPA.
+  // runs, so only beforeFiles can send "/" to the SPA. Same for the
+  // old app's other pre-rendered routes — /search, /trending,
+  // /artists/popular, /songs/popular all served the OLD app pages until
+  // they were added here (found Dec 8, 2026 live check). Dynamic routes
+  // (/artist/<slug>, /<artist>/<track>, /u/<slug>, /t/<id>) are NOT
+  // pre-rendered, so the afterFiles catch-all handles them fine.
   async rewrites() {
     return {
       beforeFiles: [
         { source: "/", destination: "/index.html" },
+        { source: "/search", destination: "/index.html" },
+        { source: "/trending", destination: "/index.html" },
+        { source: "/artists/popular", destination: "/index.html" },
+        { source: "/songs/popular", destination: "/index.html" },
       ],
       afterFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
