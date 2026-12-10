@@ -700,8 +700,28 @@
   h2{font-family:"Shippori Mincho",serif}
   .sample-bar{margin:16px 0 0;background:var(--pink-tint);border:1px solid var(--pink-soft);border-radius:var(--radius);padding:12px 16px;font-size:14px}
   .sample-bar b{color:var(--pink-strong)}
-  .cross-link-bar{position:sticky;top:0;z-index:30;display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 14px;background:var(--pink-tint);border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700;text-align:center}
+  /* ===== Mobile fixes (Dec 9, 2026 — Tam's phone screenshot): on phones the
+     artist header is a side-by-side row — 132px portrait + a 38px-min name
+     that is one long word — so the name and the share box run off the right
+     edge (body overflow-x:hidden only clips them, it does not fix them).
+     GF stacks its sections into one column on phones, so the artist header
+     stacks too. Also: BF has no track durations, so the Time column is just
+     "—" on every row — hide it on phones the way GF hides the Plays column,
+     giving titles room. */
+  @media(max-width:700px){
+    .hero-head{flex-direction:column;align-items:flex-start;gap:14px}
+    .hero-head img.art{width:132px;height:132px}
+    .hero-head>div{min-width:0;width:100%}
+    .hero-head h1{font-size:clamp(30px,8vw,40px);overflow-wrap:break-word;word-break:break-word}
+    .av-share{width:100%}
+    .av-share-link{flex:1 1 auto;min-width:0}
+    .thead,.trow{grid-template-columns:30px minmax(0,1fr) 36px}
+    .thead .r:not(.plays-h){display:none}
+    .trow .dur{display:none}
+  }
+  .cross-link-bar{position:sticky;top:0;z-index:30;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 14px;background:var(--pink-tint);border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700;text-align:center}
   .cross-link-bar a{color:var(--pink-strong);font-weight:900;text-decoration:underline;white-space:nowrap}
+  @media(max-width:560px){.cross-link-bar{font-size:13.5px;padding:8px 12px}}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232f6fed'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='serif'%3E%E5%BD%BC%3C/text%3E%3C/svg%3E" />
 </head>
