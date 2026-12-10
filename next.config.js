@@ -56,11 +56,22 @@ const nextConfig = {
   // `has` user-agent rewrite without testing it on a preview deploy
   // first. Slug-link OG for crawlers is still unsolved; the /t/<uuid>
   // form works via the handler below.
+  // Pre-rendered artist pages (Dec 9, 2026): real static pages live at
+  // public/u/<slug>/index.html, so Google and link previews see the
+  // artist instead of the generic SPA. They only win because /u/:slug
+  // is in afterFiles (filesystem is checked first); the beforeFiles
+  // catch-all would swallow them. /artist/:slug stays in beforeFiles
+  // (old Reddit links still open the SPA directly).
+  // Blog .html links (Dec 9, 2026): the blog list used to link
+  // /blog/<slug>.html, and /blog/:slug -> /assets/blog/:slug.html made
+  // that look for <slug>.html.html and serve the SPA. The extensionless
+  // rule below makes /blog/<slug>.html work too, for old bookmarks.
   async rewrites() {
     return {
       beforeFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
         { source: "/blog", destination: "/assets/blog/index.html" },
+        { source: "/blog/:slug.html", destination: "/assets/blog/:slug.html" },
         { source: "/blog/:slug", destination: "/assets/blog/:slug.html" },
         { source: "/", destination: "/index.html" },
         { source: "/search", destination: "/index.html" },
@@ -68,11 +79,11 @@ const nextConfig = {
         { source: "/artists/popular", destination: "/index.html" },
         { source: "/songs/popular", destination: "/index.html" },
         { source: "/artist/:slug", destination: "/index.html" },
-        { source: "/u/:slug", destination: "/index.html" },
         { source: "/t/:id", destination: "/api/og-track?id=:id" },
       ],
       afterFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
+        { source: "/u/:slug", destination: "/index.html" },
         { source: "/:path*", destination: "/index.html" },
       ],
     };
