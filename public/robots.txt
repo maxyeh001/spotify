@@ -1,4 +1,9 @@
+User-agent: AhrefsBot
+Disallow: /
+
 User-agent: *
+Disallow: /api/
+Disallow: /track/
 Allow: /
 
 Sitemap: https://www.boyfriendasmr.com/sitemap.xml

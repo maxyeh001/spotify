@@ -66,6 +66,55 @@ const nextConfig = {
   // /blog/<slug>.html, and /blog/:slug -> /assets/blog/:slug.html made
   // that look for <slug>.html.html and serve the SPA. The extensionless
   // rule below makes /blog/<slug>.html work too, for old bookmarks.
+  // CDN cache headers (Dec 10, 2026 bandwidth fix). The split catalog
+  // JSON changes on every rebuild, so the edge caches it for 1 hour and
+  // revalidates in the background. Portraits and banners are files that
+  // are written once per artist and never change under the same name, so
+  // they get immutable caching — if one is ever replaced, rename it.
+  async headers() {
+    return [
+      {
+        source: "/assets/bf-artists.json",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/assets/bf-search.json",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/assets/tracks/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/assets/portraits/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/assets/banners/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+    ];
+  },
+
   async rewrites() {
     return {
       beforeFiles: [
