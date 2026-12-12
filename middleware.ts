@@ -45,6 +45,7 @@ function isKnownAsset(pathname: string): boolean {
     pathname === '/assets/bf-search.json' ||
     pathname === '/assets/bf-og-catalog.json' ||
     pathname === '/assets/blog/index.html' ||
+    pathname === '/assets/about.html' ||
     pathname === '/assets/favicon.svg' ||
     pathname === '/assets/favicon.png' ||
     pathname === '/assets/favicon-16x16.png' ||
@@ -99,8 +100,8 @@ function isAllowed(pathname: string): boolean {
   }
   const parts = pathname.split('/').filter(Boolean);
   if (parts.length === 1) {
-    // /search, /trending, /blog — real single-segment pages.
-    return parts[0] === 'search' || parts[0] === 'trending' || parts[0] === 'blog';
+    // /search, /trending, /blog, /about — real single-segment pages.
+    return parts[0] === 'search' || parts[0] === 'trending' || parts[0] === 'blog' || parts[0] === 'about';
   }
   if (parts.length === 2) {
     const a = parts[0];
