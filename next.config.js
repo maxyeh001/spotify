@@ -120,6 +120,7 @@ const nextConfig = {
       beforeFiles: [
         { source: "/api/:path*", destination: "/api/:path*" },
         { source: "/blog", destination: "/assets/blog/index.html" },
+        { source: "/about", destination: "/assets/about.html" },
         { source: "/blog/:slug.html", destination: "/assets/blog/:slug.html" },
         { source: "/blog/:slug", destination: "/assets/blog/:slug.html" },
         { source: "/", destination: "/index.html" },
