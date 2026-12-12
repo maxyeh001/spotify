@@ -733,6 +733,7 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "zs2y9t2gur");
 </script>
+<link rel="preload" as="image" href="/assets/banners/bf-banner-1-prince.webp" fetchpriority="high">
 </head>
 <body>
 <div class="petals" aria-hidden="true" id="petals"></div>
@@ -792,10 +793,10 @@
 
     <div id="homeView">
     <header class="banner" id="banner" aria-roledescription="carousel" aria-label="Boyfriend ASMR — scrolling banner">
-      <div class="banner-slide is-active"><img src="/assets/banners/bf-banner-1-prince.webp" alt="Watercolor anime prince in a royal blue uniform in a moonlit castle hall" fetchpriority="high"></div>
-      <div class="banner-slide" aria-hidden="true"><img src="/assets/banners/bf-banner-2-vampire.webp" alt="Watercolor anime vampire with glowing red eyes in a midnight rose garden under a full moon" loading="lazy"></div>
-      <div class="banner-slide" aria-hidden="true"><img src="/assets/banners/bf-banner-3-elf.webp" alt="Watercolor anime elf with silver hair in a glowing blue forest with fireflies" loading="lazy"></div>
-      <div class="banner-slide" aria-hidden="true"><img src="/assets/banners/bf-banner-4-samurai.webp" alt="Watercolor anime samurai in deep blue robes under night cherry blossoms with paper lanterns" loading="lazy"></div>
+      <div class="banner-slide is-active"><img src="/assets/banners/bf-banner-1-prince.webp" alt="Watercolor anime prince in a royal blue uniform in a moonlit castle hall" fetchpriority="high" width="1600" height="900"></div>
+      <div class="banner-slide" aria-hidden="true"><img src="/assets/banners/bf-banner-2-vampire.webp" alt="Watercolor anime vampire with glowing red eyes in a midnight rose garden under a full moon" loading="lazy" width="1600" height="900"></div>
+      <div class="banner-slide" aria-hidden="true"><img src="/assets/banners/bf-banner-3-elf.webp" alt="Watercolor anime elf with silver hair in a glowing blue forest with fireflies" loading="lazy" width="1600" height="900"></div>
+      <div class="banner-slide" aria-hidden="true"><img src="/assets/banners/bf-banner-4-samurai.webp" alt="Watercolor anime samurai in deep blue robes under night cherry blossoms with paper lanterns" loading="lazy" width="1600" height="900"></div>
       <div class="banner-scrim" aria-hidden="true"></div>
       <div class="banner-content">
         <div class="kicker">Playlist <span>プレイリスト</span></div>
@@ -1141,7 +1142,9 @@
    - /assets/tracks/<slug>.json — one artist's tracks, loaded when that
      artist opens (or when Cal's Tracks section renders)
    - /assets/bf-search.json — title search index, lazy-loaded on first
-     search use (and prefetched in the background after boot)
+     search use (never prefetched in the background: it is 654 KB
+     compressed, and downloading it for every visitor would undo the
+     bandwidth fix)
    Avatars are real files (/assets/portraits/<slug>.webp), not base64. */
 var DATA = { artists: [] };
 var ALL = []; /* flat track list, built from the search index when loaded */
@@ -1426,12 +1429,35 @@ function makeShelfCard(a, added){
   });
   return c;
 }
+/* Homepage rows show a MIX (Tam, Dec 12, 2026): Professor Cal stays
+   first on top, then each row takes the next real artists not already
+   shown in a row above — no repeats across the top rows. Shelf list()
+   returns the full real pool (theme filter kept) so a row can fill
+   with fresh artists; See-all browse still shows the full pool. */
+var _homeSeen = {};
+function takeFresh(list, limit){
+  var out = [], inRow = {};
+  list.forEach(function(a){
+    if(out.length >= limit || !a || _homeSeen[a.name]) return;
+    _homeSeen[a.name] = true; inRow[a.name] = true; out.push(a);
+  });
+  /* Small pools (e.g. Most popular = 200+ tracks) can run dry after the
+     rows above — fill a short row with repeats from its own pool rather
+     than showing an empty row. Cal is never repeated. */
+  if(out.length < 6){
+    list.forEach(function(a){
+      if(out.length >= limit || !a || inRow[a.name] || (CAL && a.name === CAL.name)) return;
+      inRow[a.name] = true; out.push(a);
+    });
+  }
+  return out;
+}
 var SHELVES = [
-  {id:"companions", title:"Start here — your companions", jp:"おかえり", list:function(){ return sortedArtists("popular").slice(0,18); }},
+  {id:"companions", title:"Start here — your companions", jp:"おかえり", list:function(){ return sortedArtists("popular"); }},
   {id:"popular", title:"Most popular", jp:"人気", list:function(){ return sortedArtists("popular").filter(function(a){ return a.total >= 200; }); }},
-  {id:"spirits", title:"Spirits & magic", jp:"魔法", list:function(){ return DATA.artists.filter(function(a){ return SPIRIT_CHARS.indexOf(a.char) > -1; }).slice(0,18); }},
-  {id:"everyday", title:"Everyday guys", jp:"日常", list:function(){ return DATA.artists.filter(function(a){ return EVERYDAY_CHARS.indexOf(a.char) > -1; }).slice(0,18); }},
-  {id:"prolific", title:"Most tracks to explore", jp:"たくさん", list:function(){ return sortedArtists("tracks").slice(0,18); }}
+  {id:"spirits", title:"Spirits & magic", jp:"魔法", list:function(){ return DATA.artists.filter(function(a){ return SPIRIT_CHARS.indexOf(a.char) > -1; }); }},
+  {id:"everyday", title:"Everyday guys", jp:"日常", list:function(){ return DATA.artists.filter(function(a){ return EVERYDAY_CHARS.indexOf(a.char) > -1; }); }},
+  {id:"prolific", title:"Most tracks to explore", jp:"たくさん", list:function(){ return sortedArtists("tracks"); }}
 ];
 function renderShelves(){
   var box = $("shelves"); box.innerHTML = "";
@@ -1440,18 +1466,22 @@ function renderShelves(){
     sec.innerHTML = '<div class="shelf-head"><h3>' + esc(sh.title) + ' <span class="jp">' + esc(sh.jp) + '</span></h3><button class="see-all" type="button">See all</button></div><div class="shelf-row"></div>';
     sec.querySelector(".see-all").addEventListener("click", function(){ openBrowse(sh); });
     var row = sec.querySelector(".shelf-row");
-    calFirst(sh.list()).forEach(function(a){ row.appendChild(makeShelfCard(a)); });
+    takeFresh(sh.list(), 18).forEach(function(a){ row.appendChild(makeShelfCard(a)); });
     box.appendChild(sec);
   });
 }
 function renderNewFav(){
+  /* Top rows first: Cal #1, then new boys, then favourites — all fresh.
+     renderShelves() runs after this and continues the same seen-set. */
+  _homeSeen = {};
   var nr = $("newRow"); nr.innerHTML = "";
-  if(CAL) nr.appendChild(makeShelfCard(CAL));
+  if(CAL){ _homeSeen[CAL.name] = true; nr.appendChild(makeShelfCard(CAL)); }
   NEW_BOYS.forEach(function(name){
-    var a = artistByName(name); if(a && a !== CAL) nr.appendChild(makeShelfCard(a, NEW_BOY_DATES[name] || "Dec 7, 2026"));
+    var a = artistByName(name);
+    if(a && !_homeSeen[a.name]){ _homeSeen[a.name] = true; nr.appendChild(makeShelfCard(a, NEW_BOY_DATES[name] || "Dec 7, 2026")); }
   });
   var fr = $("favRow"); fr.innerHTML = "";
-  calFirst(sortedArtists("popular").slice(0,14)).forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
+  takeFresh(sortedArtists("popular"), 14).forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
 }
 
 /* browse all */
@@ -1586,10 +1616,12 @@ $("showAllBtn").addEventListener("click", function(){ mainLimit = Math.min(curre
    to the track (a mood applies when one of its keywords is in the title).
    Never the artist name — artist names belong to the Artists tab only. */
 function trackHay(t){
+  if(t._hay) return t._hay;
   var tl = t.title.toLowerCase();
   var tags = [];
   MOODS.forEach(function(m){ if(m[1] && m[1].some(function(k){ return tl.indexOf(k) > -1; })) tags.push(m[0]); });
-  return (t.title + " " + tags.join(" ")).toLowerCase();
+  t._hay = (t.title + " " + tags.join(" ")).toLowerCase();
+  return t._hay;
 }
 function applyFilter(){
   /* Titles & tags search needs the search index — load it on first use,
@@ -1634,8 +1666,10 @@ $("artistSearchInput").addEventListener("input", function(e){
   hits.slice(0, 24).forEach(function(a){ grid.appendChild(makeShelfCard(a)); });
 });
 $("artistResultsClear").addEventListener("click", function(){ $("artistSearchInput").value = ""; $("artistResults").hidden = true; });
-$("searchInput").addEventListener("input", function(e){ currentQuery = e.target.value; applyFilter(); });
-$("titleSearchInput").addEventListener("input", function(e){ currentTitleQuery = e.target.value; $("titleSearchClear").style.display = e.target.value ? "inline-block" : "none"; applyFilter(); });
+var _searchTimer = null;
+function queueFilter(){ clearTimeout(_searchTimer); _searchTimer = setTimeout(applyFilter, 220); }
+$("searchInput").addEventListener("input", function(e){ currentQuery = e.target.value; queueFilter(); });
+$("titleSearchInput").addEventListener("input", function(e){ currentTitleQuery = e.target.value; $("titleSearchClear").style.display = e.target.value ? "inline-block" : "none"; queueFilter(); });
 $("titleSearchClear").addEventListener("click", function(){ $("titleSearchInput").value = ""; currentTitleQuery = ""; $("titleSearchClear").style.display = "none"; applyFilter(); });
 
 /* more filters + mood chips */
@@ -1676,7 +1710,7 @@ function renderTagPills(){
 /* sort */
 $("sortSelect").addEventListener("change", function(){
   sortMode = $("sortSelect").value;
-  renderLib(); renderShelves(); renderNewFav();
+  renderLib(); renderNewFav(); renderShelves();
   if(!$("browseAll").hidden) renderBrowse();
 });
 
@@ -1695,10 +1729,9 @@ function renderThemes(){
 }
 function playArtistTop(name){
   var a = artistByName(name); if(!a) return;
-  loadArtistTracks(a).then(function(){
-    if(!a.tracks.length) return;
-    showArtist(name).then(function(){ playTrack("artist", 0); });
-  });
+  /* Show the artist page at once (dead-click fix, Dec 12, 2026): waiting
+     for the track file before any visual change made taps look dead. */
+  showArtist(name).then(function(){ if(a.tracks && a.tracks.length) playTrack("artist", 0); });
 }
 
 /* shareable URLs + SEO, like GF (Dec 9, 2026): opening an artist
@@ -1708,7 +1741,7 @@ function homeDesc(){
   return "Boyfriend ASMR is a free library of boyfriend ASMR audio and roleplays — comfort, cuddling, sleep aid, whispering and more. " + DATA.artists.length + " artists, " + totalTracks().toLocaleString() + " tracks. Always free, no sign-up.";
 }
 var HOME_SEO = {
-  title: "Boyfriend ASMR for Sleep, Comfort & Anxiety — Free Audio & Roleplays",
+  title: "Boyfriend ASMR — Free Boyfriend ASMR Audio & Roleplays",
   url: "https://www.boyfriendasmr.com/"
 };
 function setMeta(sel, attr, val){ var el = document.querySelector(sel); if(el) el.setAttribute(attr, val); }
@@ -1797,9 +1830,13 @@ function showView(v){
 function showHome(opts){ currentArtist = null; showView("home"); if(!(opts && opts.noPush)) pushHomeUrl(); restoreHomeSeo(); }
 /* Artist view — loads that artist's track file first (on demand), then
    renders. Returns a promise so deep links can chain off it. */
+var _artistReq = 0;
 function showArtist(name, opts){
   var a = artistByName(name); if(!a) return Promise.resolve();
-  return loadArtistTracks(a).then(function(){
+  var req = ++_artistReq;
+  /* Immediate feedback (dead-click fix, Dec 12, 2026): switch view and
+     show name/art/bio BEFORE the track file downloads, so a tap never
+     looks dead on a slow connection. Rows fill in when tracks arrive. */
   currentArtist = a; avLimit = 150;
   showView("artist");
   if(!(opts && opts.noPush)) pushArtistUrl(a);
@@ -1811,6 +1848,9 @@ function showArtist(name, opts){
   var url = artistShareUrl(a);
   $("avShareLink").href = url; $("avShareLink").textContent = url;
   $("avBio").textContent = a.bio || ("One of the boys of Boyfriend ASMR — " + a.total + " real recordings by " + a.name + ", right here.");
+  if(!a.tracks) $("avRows").innerHTML = '<p class="sec-note">Loading tracks…</p>';
+  return loadArtistTracks(a).then(function(){
+  if(req !== _artistReq) return; /* a newer artist tap won */
   renderAvRows();
   var recs = $("avRecs"); recs.innerHTML = "";
   var group = SPIRIT_CHARS.indexOf(a.char) > -1 ? SPIRIT_CHARS : (EVERYDAY_CHARS.indexOf(a.char) > -1 ? EVERYDAY_CHARS : null);
@@ -1909,7 +1949,8 @@ $("tagPageMore").addEventListener("click", function(){
   tagPageList.slice(0, tagPageLimit).forEach(function(t, i){ wrap.appendChild(makeRow(t, i, "tag")); });
   $("tagPageMore").style.display = "none"; markNowRow();
 });
-$("tagSearch").addEventListener("input", renderTagChips);
+var _tagSearchTimer = null;
+$("tagSearch").addEventListener("input", function(){ clearTimeout(_tagSearchTimer); _tagSearchTimer = setTimeout(renderTagChips, 180); });
 $("tagClear").addEventListener("click", function(){ selectedTags.clear(); syncTags(); });
 $("tagDone").addEventListener("click", function(){ var s = $("tagResultsSection"); if(s) s.scrollIntoView({behavior:"smooth"}); });
 $("tagsBack").addEventListener("click", showHome);
@@ -1928,7 +1969,8 @@ function setMSearchTab(mode){
 }
 $("mTabArtists").addEventListener("click", function(){ setMSearchTab("artists"); });
 $("mTabTracks").addEventListener("click", function(){ setMSearchTab("tracks"); });
-$("mSearchInput").addEventListener("input", renderMSearch);
+var _mSearchTimer = null;
+$("mSearchInput").addEventListener("input", function(){ clearTimeout(_mSearchTimer); _mSearchTimer = setTimeout(renderMSearch, 220); });
 function renderMSearch(){
   var q = ($("mSearchInput").value || "").trim().toLowerCase();
   var wrap = $("mSearchRows"); wrap.innerHTML = "";
@@ -1985,7 +2027,7 @@ $("brandHome").addEventListener("click", showHome);
 document.querySelectorAll(".nav a").forEach(function(a){
   a.addEventListener("click", function(e){
     var href = a.getAttribute("href") || "";
-    if(a.id === "navTags"){ e.preventDefault(); showView("tags"); return; }
+    if(a.id === "navTags"){ e.preventDefault(); showView("tags"); ensureSearch().then(syncTags); return; }
     if(a.id === "navBlog"){ return; }
     e.preventDefault();
     showView("home");
@@ -2231,12 +2273,15 @@ function renderBlogTeaser(){
 function renderHome(){
   setSearchTab("tracks");
   renderLib();
-  renderShelves();
   renderNewFav();
+  renderShelves();
   renderThemes();
   renderTagChips();
   renderTagPills();
-  renderTagResults();
+  /* Do NOT renderTagResults() here (Dec 12, 2026 perf fix): it forced
+     ensureSearch() at boot, downloading + parsing the 654 KB (gzip)
+     search index on every homepage visit and hurting LCP/INP. Tag
+     results render when the Tags page opens (tagToggle -> syncTags). */
   renderBlogTeaser();
   syncMobilePlayer();
   showView("home");
@@ -2251,11 +2296,15 @@ function boot(){
       });
     }
     applyRoute();
-    setTimeout(function(){
-      ensureSearch().then(function(){
-        renderTagChips(); renderTagPills(); renderTagResults();
-      });
-    }, 1500);
+    /* The search index is NOT prefetched on a timer (Dec 10, 2026: it is
+       654 KB compressed — downloading it in the background for every
+       visitor would undo the bandwidth fix). It loads the first time the
+       user focuses a search box, opens the Tags page, or opens the
+       Library — by the time they type, it is usually already there. */
+    ["searchInput", "titleSearchInput", "mSearchInput"].forEach(function(id){
+      var el = $(id);
+      if(el) el.addEventListener("focus", function(){ ensureSearch(); });
+    });
   }).catch(function(){
     var wrap = $("trackRows");
     if(wrap) wrap.innerHTML = '<p class="sec-note">Could not load the catalog — check your connection and reload.</p>';
@@ -2314,7 +2363,6 @@ window.addEventListener("popstate", function(){ applyRoute(); });
    page, never at the browser's restored scroll position. */
 try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
 applyRoute();
-
 </script>
 </body>
 </html>
