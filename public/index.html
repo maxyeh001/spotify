@@ -767,8 +767,8 @@
           <button type="button" id="tabSearchTracks" class="on" aria-pressed="true">Titles &amp; tags</button>
           <button type="button" id="tabSearchArtists" aria-pressed="false">Artists</button>
         </div>
-        <label class="search" id="trackSearchBox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
-        <label class="search" id="artistSearchBox" hidden><span>♡</span><input id="artistSearchInput" type="search" placeholder="Search artists — names only…" aria-label="Search artists by name only"></label>
+        <label class="search" id="trackSearchBox"><span>⌕</span><input id="searchInput" type="search" data-clarity-mask="true" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
+        <label class="search" id="artistSearchBox" hidden><span>♡</span><input id="artistSearchInput" type="search" data-clarity-mask="true" placeholder="Search artists — names only…" aria-label="Search artists by name only"></label>
       </div>
       <button class="pill-btn" id="tagToggle" type="button">🏷 Tags <span id="tagBadge"></span></button>
       <button class="pill-btn" id="moreFiltersBtn" type="button" aria-expanded="false" aria-controls="moreFiltersPanel">More filters ▾</button>
@@ -776,7 +776,7 @@
     </div>
     <div id="moreFiltersPanel" class="more-panel catalog-ui" hidden>
       <p class="more-label" style="margin-top:0">Search by title</p>
-      <label class="title-search"><span>⌕</span><input id="titleSearchInput" type="search" placeholder="Search by title — e.g. sleepy boyfriend, good boy…" aria-label="Search tracks by title"><button type="button" id="titleSearchClear">Clear ✕</button></label>
+      <label class="title-search"><span>⌕</span><input id="titleSearchInput" type="search" data-clarity-mask="true" placeholder="Search by title — e.g. sleepy boyfriend, good boy…" aria-label="Search tracks by title"><button type="button" id="titleSearchClear">Clear ✕</button></label>
       <div class="tag-pills" id="tagPills" aria-live="polite" style="margin-top:10px"></div>
       <p class="more-label">Mood — anime companions</p>
       <div class="filters" id="filters" role="group" aria-label="Filter by mood" style="margin:6px 0 0">
@@ -1000,7 +1000,7 @@
         </div>
       </header>
       <div class="content">
-        <label class="tags-search"><span>⌕</span><input id="tagSearch" type="search" placeholder="Search tags…" aria-label="Search tags"></label>
+        <label class="tags-search"><span>⌕</span><input id="tagSearch" type="search" data-clarity-mask="true" placeholder="Search tags…" aria-label="Search tags"></label>
 
         <div class="tags-selected" id="tagsSelectedWrap"><span class="lbl">Selected</span><div class="tag-pills" id="tagPillsPage" aria-live="polite"></div></div>
 
@@ -1038,7 +1038,7 @@
           <button type="button" id="mTabTracks" class="on" aria-pressed="true">Titles &amp; tags</button>
           <button type="button" id="mTabArtists" aria-pressed="false">Artists</button>
         </div>
-        <label class="m-search-wrap"><span>⌕</span><input id="mSearchInput" type="search" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
+        <label class="m-search-wrap"><span>⌕</span><input id="mSearchInput" type="search" data-clarity-mask="true" placeholder="Search titles &amp; tags…" aria-label="Search tracks by title and tags"></label>
         <div class="thead" aria-hidden="true"><span style="text-align:center">#</span><span>Title</span><span class="r plays-h">Plays</span><span class="r">Time</span><span></span></div>
         <div id="mSearchRows"></div>
       </div>
