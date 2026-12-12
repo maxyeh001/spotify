@@ -118,7 +118,7 @@ function renderPage(track: OgTrack, redirect: boolean): string {
             '@type': 'ListItem',
             position: 2,
             name: track.artist,
-            item: `${SITE}/artist/${track.aslug}`,
+            item: `${SITE}/u/${track.aslug}`,
           },
           {
             '@type': 'ListItem',
@@ -140,7 +140,7 @@ function renderPage(track: OgTrack, redirect: boolean): string {
         byArtist: {
           '@type': 'Person',
           name: track.artist,
-          url: `${SITE}/artist/${track.aslug}`,
+          url: `${SITE}/u/${track.aslug}`,
         },
       },
     ],
@@ -187,7 +187,7 @@ ${imgAbs ? `<meta name="twitter:image" content="${esc(imgAbs)}" />\n` : ''}<titl
 ${redirect ? `<script>window.location.replace(${JSON.stringify(pageUrl)});</script>\n` : ''}</head>
 <body>
 <div class="wrap"><div class="main">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="${SITE}/">Home</a> › <a href="${SITE}/artist/${esc(track.aslug)}">${esc(track.artist)}</a> › <span>${esc(track.title)}</span></nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${SITE}/">Home</a> › <a href="${SITE}/u/${esc(track.aslug)}">${esc(track.artist)}</a> › <span>${esc(track.title)}</span></nav>
 <header class="head">
 ${imgAbs ? `<img src="${esc(imgAbs)}" alt="Cover for ${esc(track.title)}" width="160" height="160">\n` : ''}<div><div class="kicker">Track <span>トラック</span></div><h1>${esc(track.title)}</h1>
 <p class="meta">${esc(track.artist)}${track.char ? ` • ${esc(track.char)}` : ''} • ${fmt(track.atotal)} tracks</p></div>
@@ -195,6 +195,7 @@ ${imgAbs ? `<img src="${esc(imgAbs)}" alt="Cover for ${esc(track.title)}" width=
 <p class="desc">${esc(longDesc)}</p>
 <h2>Listen</h2><audio controls preload="none" src="${esc(audioSrc)}"></audio><p class="note">${esc(track.title)} — ${esc(track.artist)}</p>
 <a class="cta" href="${pageUrl}">▶ Open in the full player</a>
+<p class="note">More from ${esc(track.artist)}: <a href="${SITE}/u/${esc(track.aslug)}">All ${fmt(track.atotal)} tracks by ${esc(track.artist)}</a> — plus <a href="/blog/boyfriend-asmr-for-sleep">boyfriend ASMR for sleep</a>.</p>
 <p class="note">Opening this track in the full Boyfriend ASMR player… If it does not open, tap the button above.</p>
 <footer>Deep blue petals, soft voices, and a boy who's happy you're home. Okaeri. ♡</footer>
 </div></div>
@@ -206,7 +207,7 @@ ${imgAbs ? `<img src="${esc(imgAbs)}" alt="Cover for ${esc(track.title)}" width=
 function renderGeneric(): string {
   const titleText = 'Boyfriend ASMR — Free Boyfriend ASMR Audio & Roleplays';
   const shortDesc =
-    'Free boyfriend ASMR audio & roleplays — 113 artists, 10,621 tracks. No sign-up.';
+    'Free boyfriend ASMR audio & roleplays — 117 artists, 11,028 tracks. No sign-up.';
   return `<!doctype html>
 <html lang="en">
 <head>
