@@ -71,6 +71,19 @@ const nextConfig = {
   // revalidates in the background. Portraits and banners are files that
   // are written once per artist and never change under the same name, so
   // they get immutable caching — if one is ever replaced, rename it.
+  // #28 (Dec 13, 2026): duplicate URLs -> canonical. Internal files keep
+  // their names; only the public duplicate paths redirect.
+  async redirects() {
+    return [
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/blog/index.html", destination: "/blog", permanent: true },
+      { source: "/blog/:slug.html", destination: "/blog/:slug", permanent: true },
+      { source: "/assets/blog/index.html", destination: "/blog", permanent: true },
+      { source: "/assets/blog/:slug.html", destination: "/blog/:slug", permanent: true },
+      { source: "/assets/about.html", destination: "/about", permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       {
