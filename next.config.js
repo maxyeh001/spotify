@@ -81,6 +81,9 @@ const nextConfig = {
       { source: "/assets/blog/index.html", destination: "/blog", permanent: true },
       { source: "/assets/blog/:slug.html", destination: "/blog/:slug", permanent: true },
       { source: "/assets/about.html", destination: "/about", permanent: true },
+      // Dec 14, 2026: old /video/<slug> pages still get Google clicks but 404.
+      // Send them home instead of a dead end.
+      { source: "/video/:slug", destination: "/", permanent: true },
     ];
   },
 
