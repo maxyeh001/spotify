@@ -1,0 +1,23 @@
+# Boyfriend ASMR
+
+> Boyfriend ASMR (boyfriendasmr.com) is a free website for boyfriend ASMR audio: male voice artists play the part of a caring boyfriend — comforting you, cuddling you, and helping you fall asleep. Free to listen, no sign-up needed to play audio.
+
+## Facts
+- Website: https://www.boyfriendasmr.com/
+- Catalog: 117 artists and 11,028 tracks (December 2026)
+- Cost: free, no sign-up needed to listen
+- Sister site for female voices: https://www.girlfriendasmr.com/
+
+## Main pages
+- Home: https://www.boyfriendasmr.com/
+- About: https://www.boyfriendasmr.com/about
+- Blog: https://www.boyfriendasmr.com/blog
+- Boyfriend ASMR for Sleep: https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-sleep
+- Boyfriend ASMR for Anxiety: https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-anxiety
+- Boyfriend ASMR for a Nap: https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-a-nap
+- What Is Boyfriend ASMR: https://www.boyfriendasmr.com/blog/what-is-boyfriend-asmr
+- What Do M4A, M4F and M4M Mean: https://www.boyfriendasmr.com/blog/what-do-m4a-m4f-m4m-mean
+
+## Sitemaps
+- https://www.boyfriendasmr.com/sitemap.xml
+- https://www.boyfriendasmr.com/sitemap-artists.xml
