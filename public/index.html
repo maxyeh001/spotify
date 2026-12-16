@@ -2341,6 +2341,40 @@ boot();
    /<artist-slug>/<track-slug>, /search, /trending,
    /artists/popular, /songs/popular. Back/forward follows popstate (Dec 9,
    2026 — before this the address bar never changed while browsing). */
+/* Deep-link autoplay: browsers block sound on a fresh open until
+   the visitor taps the page once. Try to play right away; if the
+   browser refuses, show a "Tap to play" pill and start the track
+   on the first tap/click/key anywhere on the page. */
+function armTapToPlay(){
+  var prompt = null, done = false;
+  function cleanup(){
+    if(done) return; done = true;
+    document.removeEventListener("pointerdown", onTap, true);
+    document.removeEventListener("keydown", onTap, true);
+    audio.removeEventListener("playing", cleanup);
+    if(prompt && prompt.parentNode) prompt.parentNode.removeChild(prompt);
+    prompt = null;
+  }
+  function showPrompt(){
+    if(done || prompt || !audio.paused) return;
+    prompt = document.createElement("div");
+    prompt.id = "tapPlayPrompt";
+    prompt.textContent = "\u25B6 Tap to play";
+    prompt.setAttribute("style", "position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:#2563eb;color:#fff;font:600 17px/1 system-ui,sans-serif;padding:14px 26px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer;");
+    document.body.appendChild(prompt);
+  }
+  function tryPlay(){
+    var p = audio.play();
+    if(p && p.then) p.then(cleanup, showPrompt);
+    else if(!audio.paused) cleanup(); else showPrompt();
+  }
+  function onTap(){ if(audio.paused) tryPlay(); }
+  document.addEventListener("pointerdown", onTap, true);
+  document.addEventListener("keydown", onTap, true);
+  audio.addEventListener("playing", cleanup);
+  tryPlay();
+  setTimeout(showPrompt, 900);
+}
 function applyRoute(){
   var raw = (window.location.pathname || "/").split("/").filter(function(x){ return x; });
   var parts = raw.map(function(x){ try { return decodeURIComponent(x); } catch(e){ return x; } });
@@ -2360,7 +2394,7 @@ function applyRoute(){
         if(arT){
           showArtist(arT.name, {noPush:true}).then(function(){
             var tiT = arT.tracks.findIndex(function(x){ return String(x.id) === parts[1]; });
-            if(tiT > -1) playTrack("artist", tiT);
+            if(tiT > -1){ playTrack("artist", tiT); armTapToPlay(); }
           });
         }
       }
@@ -2375,7 +2409,7 @@ function applyRoute(){
     if(ar){
       showArtist(ar.name, {noPush:true}).then(function(){
         var ti = ar.tracks.findIndex(function(t){ return slugify(t.title) === parts[1]; });
-        if(ti > -1) playTrack("artist", ti);
+        if(ti > -1){ playTrack("artist", ti); armTapToPlay(); }
       });
       return;
     }
