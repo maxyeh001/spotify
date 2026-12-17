@@ -788,6 +788,23 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
   .hero-head img.art{width:96px !important;height:96px !important;border-radius:10px}
   .hero-head h1{font-size:26px}
 }
+/* Spotify cards mobile (Tam Dec 16 2026): no track count/date, bigger titles */
+@media(max-width:700px){
+  .shelf-card{flex:0 0 124px !important;width:124px !important}
+  .shelf-card small,.shelf-card .added{display:none !important}
+  .shelf-card b{overflow:visible !important;text-overflow:clip !important;word-break:break-word !important;font-size:15.5px !important;line-height:1.25 !important;white-space:normal !important;margin-top:9px !important}
+  .artist-card p,.browse-card p,.browse-card small{display:none !important}
+  .artist-card h3,.browse-card h3{font-size:17px !important;line-height:1.25 !important;white-space:normal !important}
+}
+/* Compact shelf spacing mobile (Tam Dec 16 2026: inch of space between playlists) */
+@media(max-width:700px){
+  .shelf{margin-top:8px !important}
+  .shelf-row{padding:6px 2px 2px !important;min-height:0 !important}
+  .shelf-head h2{font-size:18px !important}
+  .shelf>p{margin:2px 0 0 !important}
+  .banner-content{padding-bottom:30px !important}
+  section{margin-top:10px !important}
+}
 </style>
 </head>
 <body>
