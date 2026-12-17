@@ -757,6 +757,37 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
 .m-search-wrap,.title-search{min-height:48px}
 .shelf-card img,.pw img{height:auto}
 @media(max-width:700px){.petal:nth-child(n+8){display:none}}
+/* Spotify-style compact mobile (Tam, Dec 16 2026: most visitors are mobile, sizes were clunky) */
+@media(max-width:700px){
+  .cross-link-bar{padding:5px 10px !important;font-size:12.5px !important;flex-wrap:nowrap !important;white-space:nowrap !important;overflow:hidden}
+  .app{padding:6px 6px calc(148px + env(safe-area-inset-bottom))}
+  .banner,.banner-content{min-height:0}
+  .banner-content{padding:16px 16px 36px}
+  .banner-content .kicker{font-size:11px}
+  .banner-content h1{font-size:30px !important;line-height:1.08 !important;margin:3px 0 5px}
+  .banner-content .hero-sub{font-size:13.5px !important;line-height:1.4 !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden}
+  .banner-content .hero-meta{font-size:12.5px !important;margin-top:6px}
+  .banner-arrow{width:36px !important;height:36px !important;min-width:36px !important;min-height:36px !important;top:10px !important;font-size:15px}
+  .banner-arrow.prev{right:52px}
+  .banner-arrow.next{right:10px}
+  .banner-dots{left:16px !important;bottom:4px}
+  .hero-cta{margin-top:11px !important;gap:8px !important;flex-wrap:nowrap}
+  .hero-cta button{padding:9px 16px !important;font-size:14px !important;border-radius:99px !important;white-space:nowrap !important;min-height:40px}
+  .shelf{margin-top:18px}
+  .shelf-head h2{font-size:19px !important;margin:0}
+  .shelf>p{font-size:13px !important;margin:3px 0 0 !important;line-height:1.4}
+  .shelf-row{align-items:flex-start !important;gap:10px !important;padding:9px 2px 10px !important;scrollbar-width:none}
+  .shelf-row::-webkit-scrollbar{display:none}
+  .shelf-card{flex:0 0 118px !important;width:118px !important;padding:10px !important;border-radius:10px}
+  .shelf-card b{font-size:13px !important;margin-top:8px}
+  .shelf-card small{font-size:11.5px}
+  .card-play{width:36px !important;height:36px !important;font-size:14px}
+  .artists{gap:8px}
+  .artist-card{padding:10px}
+  .hero-head{padding:16px 14px 12px !important;gap:10px}
+  .hero-head img.art{width:96px !important;height:96px !important;border-radius:10px}
+  .hero-head h1{font-size:26px}
+}
 </style>
 </head>
 <body>
