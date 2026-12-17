@@ -2053,11 +2053,13 @@ document.querySelectorAll(".nav a").forEach(function(a){
     var href = a.getAttribute("href") || "";
     if(a.id === "navTags"){ e.preventDefault(); showView("tags"); ensureSearch().then(syncTags); return; }
     if(a.id === "navBlog"){ return; }
+    if(href.charAt(0) !== "#") return; /* real page link, let it navigate */
     e.preventDefault();
     showView("home");
     setTimeout(function(){
       if(href === "#top" || href === "./" || href === "#") window.scrollTo(0, 0);
-      else { var el = document.querySelector(href); if(el) el.scrollIntoView({behavior:"smooth"}); }
+      else if(href.charAt(0) === "#") { var el = document.querySelector(href); if(el) el.scrollIntoView({behavior:"smooth"}); }
+      else { window.location.href = href; }
     }, 60);
   });
 });
@@ -2421,6 +2423,60 @@ window.addEventListener("popstate", function(){ applyRoute(); });
    page, never at the browser's restored scroll position. */
 try{ if("scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){}
 applyRoute();
+</script>
+<script>
+/* Clarity fixes Dec 16 2026: dead taps, mini-player, hub cards, hero play/search, tap speed */
+(function(){
+  var css = "body,button,a,input{touch-action:manipulation}"
+    + ".hub-card{cursor:pointer}.hub-card:active{transform:scale(.995)}"
+    + ".banner-arrow{min-width:48px;min-height:48px}"
+    + "#mSearchInput,#searchInput{min-height:48px}"
+    + ".hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}"
+    + ".hero-cta button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:13px 22px;cursor:pointer;font-size:16px}"
+    + ".hero-cta .cta-play{background:var(--pink-strong,#2563eb);color:#fff}"
+    + ".hero-cta .cta-search{background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd)}";
+  var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  function scrollToSearch(focus){
+    var inp = document.getElementById("mSearchInput") || document.getElementById("searchInput");
+    if(inp){ inp.scrollIntoView({behavior:"smooth",block:"center"}); if(focus) setTimeout(function(){ inp.focus(); }, 450); }
+  }
+  function playSomething(){
+    var btns = document.querySelectorAll("[data-play]");
+    for(var i=0;i<btns.length;i++){ if(btns[i].offsetParent !== null){ btns[i].click(); return; } }
+    scrollToSearch(false);
+  }
+  // Big play + search buttons under the hero (Clarity: GF home play/search got ~4 taps/week)
+  var meta = document.querySelector(".hero-meta");
+  if(meta && !document.querySelector(".hero-cta")){
+    var wrap = document.createElement("div"); wrap.className = "hero-cta";
+    var p = document.createElement("button"); p.type = "button"; p.className = "cta-play"; p.textContent = "▶ Play something";
+    p.addEventListener("click", playSomething);
+    var s = document.createElement("button"); s.type = "button"; s.className = "cta-search"; s.textContent = "Search tracks";
+    s.addEventListener("click", function(){ scrollToSearch(true); });
+    wrap.appendChild(p); wrap.appendChild(s);
+    meta.parentNode.insertBefore(wrap, meta.nextSibling);
+  }
+  // Whole mood/hub card is tappable -> first link in the card
+  document.querySelectorAll(".hub-card").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if(e.target.closest("a")) return;
+      var a = card.querySelector("a[href]");
+      if(a) a.click();
+    });
+  });
+  // Mini-player with nothing loaded: go to tracks instead of opening an empty player
+  var mini = document.getElementById("miniPlayer");
+  if(mini){
+    mini.addEventListener("click", function(e){
+      var t = document.getElementById("miniTitle");
+      if(t && /nothing playing/i.test(t.textContent)){
+        e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
+        scrollToSearch(false);
+      }
+    }, true);
+  }
+})();
 </script>
 </body>
 </html>
