@@ -26,6 +26,11 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" id="ogUrl" content="https://www.boyfriendasmr.com/" />
 <meta property="og:site_name" content="Boyfriend ASMR" />
+<meta property="og:image" content="https://www.boyfriendasmr.com/assets/banners/bf-banner-1-prince.webp" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://www.boyfriendasmr.com/assets/banners/bf-banner-1-prince.webp" />
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#12070d" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Boyfriend ASMR for Sleep, Comfort & Anxiety — Free Audio & Roleplays" />
 <meta name="twitter:description" content="Boyfriend ASMR is a free library of boyfriend ASMR audio and roleplays — comfort, cuddling, sleep aid, whispering and more. 117 artists, 11,028 tracks. Always free, no sign-up." />
@@ -1424,7 +1429,7 @@ var THEMES = [
   {artist:"Yasu Room ASMR", theme:"He Checks Your Temperature", desc:"A doctor who takes very good care of you."}
 ];
 var currentMood = "All", currentQuery = "", currentTitleQuery = "", selectedTags = new Set();
-var currentList = [], currentIdx = -1, currentPlayList = [], liked = new Set();
+var currentList = [], currentIdx = -1, currentPlayList = [], liked = new Set(); try{ (JSON.parse(localStorage.getItem("likedTracks")||"[]")).forEach(function(id){ liked.add(id); }); }catch(e){}
 var sortMode = "popular", browseView = "4", browseLimit = 48, browseFilter = null;
 var avLimit = 150, mainLimit = 40, tagPageLimit = 40, mSearchMode = "tracks";
 var trending = [];
@@ -1667,7 +1672,7 @@ function makeRow(t, i, listName){
     var likeBtn = e.target.closest(".like");
     if(likeBtn){
       e.stopPropagation();
-      if(liked.has(t.id)) liked.delete(t.id); else liked.add(t.id);
+      if(liked.has(t.id)) liked.delete(t.id); else liked.add(t.id); try{ localStorage.setItem("likedTracks", JSON.stringify(Array.from(liked))); }catch(e){}
       likeBtn.classList.toggle("on", liked.has(t.id));
       likeBtn.textContent = liked.has(t.id) ? "♥" : "♡";
       return;
@@ -2280,7 +2285,7 @@ function playNext(dir){
   if(!currentPlayList.length) return;
   var n = currentIdx + dir;
   if(n < 0) n = 0;
-  if(n >= currentPlayList.length) return;
+  if(n >= currentPlayList.length) n = 0;
   var listName = currentPlayList === tagPageList ? "tag" : (currentPlayList === mSearchList ? "msearch" : (currentArtist && currentPlayList.length === currentArtist.tracks.length && currentPlayList[0] && currentPlayList[0].artist === currentArtist.name ? "artist" : (currentPlayList === trending ? "trending" : "main")));
   playTrack(listName, n);
 }
@@ -2573,6 +2578,79 @@ applyRoute();
   localStorage.setItem(k,String(n));
   if(n>3){var b=document.querySelector(".cross-link-bar"); if(b) b.style.display="none";}
 }catch(e){}})();
+</script>
+<script>
+/* Ease of use Dec 17 2026 (Tam): mood chips, continue listening, install app */
+(function(){
+  var CHIPS = ["Sleep","Comfort","Cuddling","Whisper","Praise","Boyfriend"];
+  var css = ".mood-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}"
+    + ".mood-chips::-webkit-scrollbar{display:none}"
+    + ".mood-chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13.5px;padding:8px 15px;border-radius:99px;cursor:pointer;min-height:38px}"
+    + ".mood-chips button:active{background:var(--pink);color:#fff}"
+    + "#continueShelf{margin-top:14px}"
+    + ".install-btn{background:var(--pink) !important;color:#fff !important;border-color:var(--pink) !important}";
+  var st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
+  var home=document.getElementById("homeView"); if(!home) return;
+  var banner=home.querySelector(".banner");
+  var chips=document.createElement("div"); chips.className="mood-chips catalog-ui";
+  CHIPS.forEach(function(term){
+    var b=document.createElement("button"); b.type="button"; b.textContent=term;
+    b.addEventListener("click",function(){
+      var tab=document.querySelector('[data-mtab="search"]'); if(tab) tab.click();
+      setTimeout(function(){ var i=document.getElementById("mSearchInput"); if(i){ i.value=term; i.dispatchEvent(new Event("input",{bubbles:true})); } },300);
+    });
+    chips.appendChild(b);
+  });
+  var cont=document.createElement("div"); cont.id="continueShelf"; cont.className="shelf catalog-ui"; cont.style.display="none";
+  cont.innerHTML='<div class="shelf-head"><h2>Continue listening</h2></div><div class="shelf-row" id="continueRow"></div>';
+  if(banner && banner.parentNode){ banner.parentNode.insertBefore(cont,banner.nextSibling); banner.parentNode.insertBefore(chips,banner.nextSibling); }
+  function loadRecent(){ try{ return JSON.parse(localStorage.getItem("recentTracks")||"[]"); }catch(e){ return []; } }
+  function renderRecent(){
+    var list=loadRecent(), row=document.getElementById("continueRow");
+    if(!list.length){ cont.style.display="none"; return; }
+    cont.style.display=""; row.innerHTML="";
+    list.forEach(function(t){
+      var card=document.createElement("button"); card.type="button"; card.className="shelf-card";
+      card.innerHTML='<span class="pw"><img alt="" src="'+t.img+'"><span class="card-play">▶</span></span><b></b>';
+      card.querySelector("b").textContent=(t.artist||"").split(" \u2022")[0];
+      card.title=t.title;
+      card.addEventListener("click",function(){
+        var a=document.getElementById("audio"); if(!a) return;
+        a.src=t.src;
+        var mt=document.getElementById("miniTitle"), ma=document.getElementById("miniArtist"), mf=document.getElementById("miniFace");
+        if(mt) mt.textContent=t.title; if(ma) ma.textContent=t.artist; if(mf) mf.src=t.img;
+        var mp=document.getElementById("miniPlayer"); if(mp) mp.classList.add("show");
+        a.play().catch(function(){});
+      });
+      row.appendChild(card);
+    });
+  }
+  renderRecent();
+  var audio=document.getElementById("audio");
+  function recordRecent(){
+    var mt=document.getElementById("miniTitle"), ma=document.getElementById("miniArtist"), mf=document.getElementById("miniFace");
+    if(!mt||!audio.currentSrc) return;
+    var t={title:mt.textContent,artist:ma?ma.textContent:"",img:mf?mf.src:"",src:audio.currentSrc};
+    if(!t.title||/nothing playing/i.test(t.title)) return;
+    var list=loadRecent().filter(function(x){return x.src!==t.src;});
+    list.unshift(t); list=list.slice(0,10);
+    try{ localStorage.setItem("recentTracks",JSON.stringify(list)); }catch(e){}
+    renderRecent();
+  }
+  if(audio){ audio.addEventListener("play",recordRecent); audio.addEventListener("loadstart",function(){ setTimeout(recordRecent,400); }); }
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; showInstall(); });
+  function showInstall(){
+    if(document.querySelector(".install-btn")) return;
+    var b=document.createElement("button"); b.type="button"; b.className="install-btn"; b.textContent="⬇ Install app";
+    b.addEventListener("click",function(){
+      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; b.remove(); }); }
+      else alert("To install: tap Share, then 'Add to Home Screen'.");
+    });
+    chips.insertBefore(b,chips.firstChild);
+  }
+  if(/iphone|ipad/i.test(navigator.userAgent) && !window.navigator.standalone) showInstall();
+})();
 </script>
 </body>
 </html>
