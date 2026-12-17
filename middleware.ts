@@ -79,6 +79,7 @@ function isAllowed(pathname: string): boolean {
     pathname === '/favicon.ico' ||
     pathname === '/robots.txt' ||
     pathname === '/llms.txt' ||
+    pathname === '/manifest.json' ||
     pathname === '/sitemap.xml' ||
     pathname === '/sitemap-artists.xml' ||
     pathname === '/next.svg' ||
