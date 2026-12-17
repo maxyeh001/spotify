@@ -2478,5 +2478,27 @@ applyRoute();
   }
 })();
 </script>
+<script>
+/* Site search words tracking Dec 16 2026: sends search terms to Google Analytics */
+(function(){
+  var seen = {};
+  function track(term){
+    term = (term || "").trim().toLowerCase().slice(0, 80);
+    if(term.length < 3 || seen[term]) return;
+    seen[term] = 1;
+    if(window.gtag) gtag("event", "site_search", {search_term: term});
+  }
+  ["mSearchInput","searchInput","artistSearchInput"].forEach(function(id){
+    var inp = document.getElementById(id);
+    if(!inp) return;
+    var t;
+    inp.addEventListener("input", function(){
+      clearTimeout(t);
+      t = setTimeout(function(){ track(inp.value); }, 1500);
+    });
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter") track(inp.value); });
+  });
+})();
+</script>
 </body>
 </html>
