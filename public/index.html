@@ -2500,10 +2500,14 @@ applyRoute();
 
   function scrollToSearch(focus){
     var inp = document.getElementById("mSearchInput") || document.getElementById("searchInput");
+    if(inp && inp.offsetParent === null){
+      var tab = document.querySelector('[data-mtab="search"]');
+      if(tab){ tab.click(); if(focus) setTimeout(function(){ inp.focus(); }, 350); return; }
+    }
     if(inp){ inp.scrollIntoView({behavior:"smooth",block:"center"}); if(focus) setTimeout(function(){ inp.focus(); }, 450); }
   }
   function playSomething(){
-    var btns = document.querySelectorAll("[data-play]");
+    var btns = document.querySelectorAll("[data-play], .shelf-card .card-play");
     for(var i=0;i<btns.length;i++){ if(btns[i].offsetParent !== null){ btns[i].click(); return; } }
     scrollToSearch(false);
   }
