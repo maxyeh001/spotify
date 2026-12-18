@@ -938,7 +938,7 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
         <div class="sec-head"><h2 id="tracks-h">Tracks <span class="jp">トラック</span></h2></div>
         <p class="sec-note">Use the two searches at the very top — Artists finds a boy by name only, Titles &amp; tags finds tracks. They stay with you as you scroll.</p>
         <div class="track-head">
-          <img id="thArt" src="/assets/portraits/professor-cal.webp" alt="">
+          <img id="thArt" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
           <div class="th-txt"><h3 id="thTitle">Popular tracks</h3><p id="thSub">The most-played audios across all 117 artists</p></div>
           <button class="big-play" id="thPlay" type="button" aria-label="Play this list">▶</button>
         </div>
@@ -1044,7 +1044,7 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
     <div id="artistView" class="catalog-ui" hidden>
       <div class="av-top"><nav class="crumbs" aria-label="Breadcrumb"><a href="./" id="crumbHome">Home</a><span aria-hidden="true">›</span><a href="#asmr-h" id="crumbArtists">ASMR boys</a><span aria-hidden="true">›</span><span class="cur" id="crumbName" aria-current="page"></span></nav><button class="back-btn" id="avBack" type="button">← Back to browse</button></div>
       <header class="hero-head av-head">
-        <img class="art" id="avArt" src="/assets/portraits/professor-cal.webp" alt="">
+        <img class="art" id="avArt" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
         <div>
           <div class="kicker">Artist <span>アーティスト</span></div>
           <h1 id="avName"></h1>
@@ -1157,7 +1157,7 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
 <!-- ============ PLAYER ============ -->
 <div class="player catalog-ui" id="player" aria-live="polite">
   <div class="p-left">
-    <img id="pFace" src="/assets/portraits/professor-cal.webp" alt="">
+    <img id="pFace" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
     <div class="pt"><b id="pName">Nothing playing yet</b><p id="pLine">Pick a track or a boy to start listening</p><div class="p-meta" id="pMeta" hidden><a id="pArtistLink" class="p-artist-link" href="#">u/</a><a id="pAudioLink" class="p-audio-link" href="#" target="_blank" rel="noopener"></a></div></div>
   </div>
   <div class="p-center">
@@ -1179,7 +1179,7 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
 <!-- ============ MOBILE: mini-player, full player, tab bar (≤700px) ============ -->
 <button class="mini-player catalog-ui" id="miniPlayer" type="button" aria-label="Open the full player">
   <span class="mp-row">
-    <img id="miniFace" src="/assets/portraits/professor-cal.webp" alt="">
+    <img id="miniFace" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
     <span class="mt"><b id="miniTitle">Nothing playing yet</b><p id="miniArtist">Pick a track or a boy to start listening</p></span>
     <span id="miniPlayBtn" role="button" aria-label="Play or pause">▶</span>
   </span>
@@ -1187,7 +1187,7 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
 </button>
 <div class="full-player catalog-ui" id="fullPlayer" aria-hidden="true">
   <button class="fp-close" id="fpClose" type="button" aria-label="Close the full player">⌄</button>
-  <img class="fp-art" id="fpArt" src="/assets/portraits/professor-cal.webp" alt="">
+  <img class="fp-art" id="fpArt" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
   <h2 id="fpTitle">Nothing playing yet</h2>
   <p class="fp-artist" id="fpArtist">Pick a track or a boy to start listening</p>
   <a id="fpArtistLink" class="fp-artist-link" href="#" hidden>u/</a>
@@ -1496,7 +1496,7 @@ function copyText(txt, msg){
 /* library sidebar */
 function renderLib(){
   $("libList").innerHTML = calFirst(sortedArtists(sortMode)).map(function(a){
-    return '<button class="lib-item" data-artist="' + esc(a.name) + '"><img src="' + esc(a.avatar || "") + '" alt="" loading="lazy" decoding="async" width="240" height="240"><span class="txt"><b>' + esc(a.name) + '</b><small>' + a.total + ' tracks' + (a.char ? ' • ' + esc(a.char) : '') + '</small></span></button>';
+    return '<button class="lib-item" data-artist="' + esc(a.name) + '"><img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240"><span class="txt"><b>' + esc(a.name) + '</b><small>' + a.total + ' tracks' + (a.char ? ' • ' + esc(a.char) : '') + '</small></span></button>';
   }).join("");
 }
 $("libList").addEventListener("click", function(e){
@@ -1507,7 +1507,7 @@ $("libList").addEventListener("click", function(e){
 function makeShelfCard(a, added){
   var c = document.createElement("a");
   c.className = "shelf-card"; c.href = "#";
-  c.innerHTML = '<span class="pw"><img src="' + esc(a.avatar || "") + '" alt="" loading="lazy" decoding="async" width="240" height="240">'
+  c.innerHTML = '<span class="pw"><img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240">'
     + (added ? '<span class="new-badge">NEW</span>' : '')
     + '<span class="card-play" aria-hidden="true">▶</span></span>'
     + '<b>' + esc(a.name) + '</b>'
@@ -1605,7 +1605,7 @@ function renderBrowse(){
       return;
     }
     var c = document.createElement("button"); c.className = "browse-card"; c.type = "button";
-    c.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="" loading="lazy" decoding="async" width="240" height="240"><h3>' + esc(a.name) + '</h3><p>' + a.total + ' tracks • ' + esc(a.char || "ASMR") + '</p>';
+    c.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240"><h3>' + esc(a.name) + '</h3><p>' + a.total + ' tracks • ' + esc(a.char || "ASMR") + '</p>';
     c.addEventListener("click", function(){ showArtist(a.name); });
     g.appendChild(c);
   });
@@ -1812,7 +1812,7 @@ function renderThemes(){
   THEMES.forEach(function(th){
     var a = artistByName(th.artist); if(!a) return;
     var b = document.createElement("button"); b.className = "theme"; b.type = "button";
-    b.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="" loading="lazy" decoding="async" width="240" height="240"><span style="min-width:0"><h3>' + esc(th.theme) + '</h3><p>' + esc(th.desc) + ' — ' + esc(a.name) + '</p></span><span class="go">›</span>';
+    b.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240"><span style="min-width:0"><h3>' + esc(th.theme) + '</h3><p>' + esc(th.desc) + ' — ' + esc(a.name) + '</p></span><span class="go">›</span>';
     b.addEventListener("click", function(){ playArtistTop(a.name); });
     box.appendChild(b);
   });
@@ -1931,7 +1931,7 @@ function showArtist(name, opts){
   showView("artist");
   if(!(opts && opts.noPush)) pushArtistUrl(a);
   applyArtistSeo(a);
-  $("avArt").src = a.avatar || "";
+  $("avArt").src = a.avatar || ""; $("avArt").alt = a.name + " portrait";
   $("avName").textContent = a.name;
   $("avMeta").textContent = (a.char ? a.char + " • " : "") + a.total + " tracks";
   $("crumbName").textContent = a.name;
@@ -2099,14 +2099,14 @@ function renderLibrary(){
   likedArtists.forEach(function(name){
     var a = artistByName(name); if(!a) return;
     var b = document.createElement("button"); b.className = "lib-item"; b.type = "button";
-    b.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="" loading="lazy" decoding="async" width="240" height="240"><span class="txt"><b>' + esc(a.name) + '</b><small>' + a.total + ' tracks</small></span>';
+    b.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240"><span class="txt"><b>' + esc(a.name) + '</b><small>' + a.total + ' tracks</small></span>';
     b.addEventListener("click", function(){ showArtist(a.name); });
     lr.appendChild(b);
   });
   var tr = $("mTopRows"); tr.innerHTML = "";
   calFirst(sortedArtists("popular").slice(0, 12)).forEach(function(a){
     var b = document.createElement("button"); b.className = "lib-item"; b.type = "button";
-    b.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="" loading="lazy" decoding="async" width="240" height="240"><span class="txt"><b>' + esc(a.name) + '</b><small>' + a.total + ' tracks' + (a.char ? ' • ' + esc(a.char) : '') + '</small></span>';
+    b.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240"><span class="txt"><b>' + esc(a.name) + '</b><small>' + a.total + ' tracks' + (a.char ? ' • ' + esc(a.char) : '') + '</small></span>';
     b.addEventListener("click", function(){ showArtist(a.name); });
     tr.appendChild(b);
   });
@@ -2239,7 +2239,7 @@ function playTrack(listName, idx){
   var av = t.avatar || (art && art.avatar) || "";
   currentAvatar = av;
   audio.src = t.src;
-  $("pFace").src = t.img || av || "";
+  $("pFace").src = t.img || av || ""; $("pFace").alt = t.artist + " portrait";
   $("pName").textContent = t.title;
   var tg = trackTags(t);
   $("pLine").textContent = t.artist + (tg.length ? " • " + tg.slice(0, 3).join(" • ") : "");
@@ -2247,10 +2247,10 @@ function playTrack(listName, idx){
   $("pArtistLink").href = "https://www.boyfriendasmr.com/u/" + (t.slug || "");
   $("pArtistLink").textContent = "u/" + (t.slug || t.artist);
   $("pAudioLink").href = trackUrl(t); $("pAudioLink").textContent = trackUrlShort(t);
-  $("miniFace").src = t.img || av || "";
+  $("miniFace").src = t.img || av || ""; $("miniFace").alt = t.artist + " portrait";
   $("miniTitle").textContent = t.title;
   $("miniArtist").textContent = t.artist;
-  $("fpArt").src = t.img || av || "";
+  $("fpArt").src = t.img || av || ""; $("fpArt").alt = t.artist + " portrait";
   $("fpTitle").textContent = t.title;
   $("fpArtist").textContent = t.artist;
   $("fpArtistLink").hidden = false;
@@ -2611,7 +2611,7 @@ applyRoute();
     cont.style.display=""; row.innerHTML="";
     list.forEach(function(t){
       var card=document.createElement("button"); card.type="button"; card.className="shelf-card";
-      card.innerHTML='<span class="pw"><img alt="" src="'+t.img+'"><span class="card-play">▶</span></span><b></b>';
+      card.innerHTML='<span class="pw"><img alt="' + esc(t.artist || "") + ' portrait" src="'+t.img+'"><span class="card-play">▶</span></span><b></b>';
       card.querySelector("b").textContent=(t.artist||"").split(" \u2022")[0];
       card.title=t.title;
       card.addEventListener("click",function(){
