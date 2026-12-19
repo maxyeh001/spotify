@@ -833,7 +833,7 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar">
     <div class="side-panel">
-      <button class="brand" id="brandHome" type="button" aria-label="Boyfriend ASMR — go to home page" title="Home"><span class="dot">彼</span><b>Boyfriend ASMR<small>ボーイフレンド ASMR</small></b></button>
+      <a class="brand" id="brandHome" href="/" aria-label="Boyfriend ASMR — go to home page" title="Home" style="text-decoration:none;cursor:pointer"><span class="dot">彼</span><b>Boyfriend ASMR<small>ボーイフレンド ASMR</small></b></a>
       <nav class="nav" aria-label="Main">
         <a href="#top" class="on"><span class="ic">⌂</span> Home</a>
         <a href="#asmr-h"><span class="ic">♡</span> ASMR boys</a>
@@ -2122,7 +2122,7 @@ function renderLibrary(){
 }
 
 /* nav + tab bar */
-$("brandHome").addEventListener("click", showHome);
+$("brandHome").addEventListener("click", function(e){ e.preventDefault(); showHome(); });
 document.querySelectorAll(".nav a").forEach(function(a){
   a.addEventListener("click", function(e){
     var href = a.getAttribute("href") || "";
