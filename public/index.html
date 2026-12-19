@@ -1293,7 +1293,14 @@ function totalTracks(){
 
 /* Professor Cal — our biggest star (Reddit). He goes first everywhere. */
 function calTracks(){ if(!CAL || !CAL.tracks) return []; return CAL.tracks.map(function(t){ return {id:t.id, title:t.title, img:t.img, src:t.src, artist:CAL.name, avatar:CAL.avatar, slug:CAL.slug}; }); }
-function calFirst(list){ if(!CAL) return list; return [CAL].concat(list.filter(function(a){ return a !== CAL; })); }
+/* Pinned boys (Tam, Dec 18, 2026): AugustInTheWinter + Professor Cal
+   hold the first 2 spots in every list and shelf. */
+var PINNED = ["AugustInTheWinter", "Professor Cal"];
+function pinnedArtists(){ return PINNED.map(function(n){ return artistByName(n); }).filter(Boolean); }
+function calFirst(list){
+  var pin = pinnedArtists().filter(function(a){ return list.indexOf(a) > -1; });
+  return pin.concat(list.filter(function(a){ return PINNED.indexOf(a.name) === -1; }));
+}
 
 /* title -> URL slug, same shape as the old site's /<artist-slug>/<track-slug> links */
 function slugify(s){ return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
@@ -1444,7 +1451,7 @@ function sortedArtists(mode){
   var list = DATA.artists.slice();
   if(mode === "az") list.sort(function(a,b){ return a.name.localeCompare(b.name); });
   else list.sort(function(a,b){ return b.total - a.total; });
-  return list;
+  return calFirst(list);
 }
 function showToast(msg){ var t = $("shareToast"); t.textContent = msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 2200); }
 function copyText(txt, msg){
@@ -1556,6 +1563,7 @@ function renderShelves(){
     sec.innerHTML = '<div class="shelf-head"><h3>' + esc(sh.title) + ' <span class="jp">' + esc(sh.jp) + '</span></h3><button class="see-all" type="button">See all</button></div><div class="shelf-row"></div>';
     sec.querySelector(".see-all").addEventListener("click", function(){ openBrowse(sh); });
     var row = sec.querySelector(".shelf-row");
+    pinnedArtists().forEach(function(a){ row.appendChild(makeShelfCard(a)); });
     takeFresh(sh.list(), 18).forEach(function(a){ row.appendChild(makeShelfCard(a)); });
     box.appendChild(sec);
   });
@@ -1565,12 +1573,13 @@ function renderNewFav(){
      renderShelves() runs after this and continues the same seen-set. */
   _homeSeen = {};
   var nr = $("newRow"); nr.innerHTML = "";
-  if(CAL){ _homeSeen[CAL.name] = true; nr.appendChild(makeShelfCard(CAL)); }
+  pinnedArtists().forEach(function(a){ _homeSeen[a.name] = true; nr.appendChild(makeShelfCard(a)); });
   NEW_BOYS.forEach(function(name){
     var a = artistByName(name);
     if(a && !_homeSeen[a.name]){ _homeSeen[a.name] = true; nr.appendChild(makeShelfCard(a, NEW_BOY_DATES[name] || "Dec 7, 2026")); }
   });
   var fr = $("favRow"); fr.innerHTML = "";
+  pinnedArtists().forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
   takeFresh(sortedArtists("popular"), 14).forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
 }
 
