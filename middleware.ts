@@ -22,7 +22,7 @@ import { NextRequest, NextResponse } from 'next/server';
 // Real routes, baked in at build time (sorted for readability).
 const ARTIST_SLUGS = new Set<string>(["99-99asmr","aasimar-audio","akolmfi","alot-of-axolotl","alowlykiton","antiquava","ash-asmr","asmr-boyfriend","audiogasm","augustinthewinter","azimuthescape","badfantasy","badjhur","bbyorionn","benji2049","best-kept-secret-nsfw","best-kept-secret-sfw","billyyanderecyrus","bloomingva","blue-candle-asmr","boyfie","boyfriend-asmr","boyfriendaudio","brit-asmr","bukkacakez","butterscotchpirate","cowboy-va","cozy-boyfriend","criminalcreampie","danswitchman","dark-turn-of-mind","darkerva","defrosted","domlikethename","eastonva","edgycatboi","etherealjaydan","everdistant-utopia","eyesofsuggestion","fluffy-asmr","friday555","fuyuki-va","gedaudio","haaartbreak","hereafterjae","hiktsu","howlva","hydrokingva","ichigekiva","idoasmrforu","jae-asmr","jayotic-sound","josh-gw","jozzer","latenightfeels","liamt4lks","lonelyfanspm","lustful-crunch","lyune-gwa","mandated-holiday","masami-va","maximumwill","milesotooleaudio","mmurmuring","moonx91","mythosva","nezumeeva","notsosilentstranger","notwhorosethinks","nowhere-eternity","olivine","oranges-va","pace-asmr","pintonic","pookie-boy","professor-cal","qarnivore","qosmo-asmr","redboxvo","ricky-asmr","rumncokeva","samuelenderby","shywhimperer","silent-nocturne","slovenly-southern","softtemptation011","sol-somnis-vo","southlandtale","suckmygun","sweat-nsfw","thedomphotog","theova","theycalledhimquiet","this-guy-eli","twofaceva","tyco","urswitchybf","useless-timidity","utc-audio","vaingloriousenvy","velslibrary","vivaciousvince","vocalnsfw","vog-persona","voicedbyblue","whisperboyy","winterssilhouette","x-0001","yasu-room-asmr","yeenogu","yeti","yourpersonalprinceva","yourprotectiveboyfriend","yoursweetfantasy","yukon-asmr","zen-asmr","zephyrusfefnir"]);
 const ARTIST_IDS = new Set<string>([]);
-const BLOG_SLUGS = new Set<string>(["best-boyfriend-asmr-roleplays-to-fall-asleep-to","boyfriend-asmr-for-a-nap","boyfriend-asmr-for-anxiety","boyfriend-asmr-for-sleep","boyfriend-asmr-vs-girlfriend-asmr","boyfriend-asmr-while-you-work-or-study","how-to-listen-to-boyfriend-asmr","welcome-we-are-live","what-do-m4a-m4f-m4m-mean","what-is-boyfriend-asmr"]);
+const BLOG_SLUGS = new Set<string>(["best-boyfriend-asmr-roleplays-to-fall-asleep-to","boyfriend-asmr-for-a-nap","boyfriend-asmr-for-insomnia","boyfriend-asmr-for-anxiety","boyfriend-asmr-for-sleep","boyfriend-asmr-vs-girlfriend-asmr","boyfriend-asmr-while-you-work-or-study","how-to-listen-to-boyfriend-asmr","welcome-we-are-live","what-do-m4a-m4f-m4m-mean","what-is-boyfriend-asmr"]);
 const BANNERS = new Set<string>(["bf-banner-1-prince.webp","bf-banner-2-vampire.webp","bf-banner-3-elf.webp","bf-banner-4-samurai.webp","bf-banner-1-prince-800.webp","bf-banner-2-vampire-800.webp","bf-banner-3-elf-800.webp","bf-banner-4-samurai-800.webp"]);
 
 // Top-level routes of the old Spotify app that still exist (pre-rendered
@@ -33,11 +33,15 @@ const OLD_APP = ['/account', '/admin', '/artists', '/liked', '/playlist', '/song
 const NOT_FOUND_HTML =
   '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
   '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
-  '<title>Not found — Boyfriend ASMR</title>' +
-  '<style>body{margin:0;background:#02060f;color:#e8eef7;font-family:system-ui,sans-serif;text-align:center;padding:20vh 20px 0}h1{font-size:28px;margin:0 0 8px}a{color:#6ea8ff}</style>' +
+  '<title>Page not found — Boyfriend ASMR</title>' +
+  '<meta name="robots" content="noindex" />' +
+  '<style>body{margin:0;background:#02060f;color:#e8eef7;font-family:system-ui,sans-serif;text-align:center;padding:14vh 20px 40px}h1{font-size:28px;margin:0 0 8px}p{color:#8fa3bd}a{color:#6ea8ff}form{margin:22px auto;max-width:420px;display:flex;gap:8px}input{flex:1;padding:12px 14px;border-radius:10px;border:1px solid #1d3a5f;background:#050f1f;color:#e8eef7;font-size:16px}button{padding:12px 18px;border-radius:10px;border:0;background:#2f6fed;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.links a{display:inline-block;margin:6px 10px;font-weight:700}</style>' +
   '</head><body><h1>Nothing here yet</h1>' +
-  '<p>This page does not exist on Boyfriend ASMR.</p>' +
-  '<p><a href="/">Back to Boyfriend ASMR</a></p></body></html>';
+  '<p>This page does not exist on Boyfriend ASMR. Search for a voice or a track instead:</p>' +
+  '<form action="/search" method="get" role="search"><input type="search" name="q" placeholder="Search boyfriend ASMR" aria-label="Search Boyfriend ASMR" /><button type="submit">Search</button></form>' +
+  '<p class="links"><a href="/">Home</a><a href="/search">Search</a><a href="/blog">Blog</a><a href="/about">About</a></p>' +
+  '<p class="links"><a href="/blog/boyfriend-asmr-for-sleep">Boyfriend ASMR for Sleep</a><a href="/u/professor-cal">Professor Cal</a><a href="/u/augustinthewinter">AugustInTheWinter</a></p>' +
+  '</body></html>';
 
 function isKnownAsset(pathname: string): boolean {
   if (
