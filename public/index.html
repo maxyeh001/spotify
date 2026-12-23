@@ -1557,7 +1557,7 @@ function takeFresh(list, limit){
 }
 var SHELVES = [
   {id:"companions", title:"Start here — your companions", jp:"おかえり", list:function(){ return sortedArtists("popular"); }},
-  {id:"popular", title:"Most popular", jp:"人気", list:function(){ return sortedArtists("popular").filter(function(a){ return a.total >= 200; }); }},
+  {id:"popular", title:"Most popular", jp:"人気", list:function(){ return sortedArtists("popular").filter(function(a){ return a.total >= 60; }); }},
   {id:"spirits", title:"Spirits & magic", jp:"魔法", list:function(){ return DATA.artists.filter(function(a){ return SPIRIT_CHARS.indexOf(a.char) > -1; }); }},
   {id:"everyday", title:"Everyday guys", jp:"日常", list:function(){ return DATA.artists.filter(function(a){ return EVERYDAY_CHARS.indexOf(a.char) > -1; }); }},
   {id:"prolific", title:"Most tracks to explore", jp:"たくさん", list:function(){ return sortedArtists("tracks"); }}
