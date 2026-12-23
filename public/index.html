@@ -729,6 +729,11 @@
   .cross-link-bar{position:sticky;top:0;z-index:30;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 14px;background:var(--pink-tint);border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700;text-align:center}
   .cross-link-bar a{color:var(--pink-strong);font-weight:900;text-decoration:underline;white-space:nowrap}
   @media(max-width:560px){.cross-link-bar{font-size:13.5px;padding:8px 12px}}
+/* Portraits are full circles, never stretched ovals (Tam Dec 23, 2026) */
+.shelf-card img,.browse-card img,.rec-card img,.artist-card img,.lib-item img,.pw img,.quick-card img,.theme img,#avArt,.mini-player img,#miniFace,#pFace,.fp-art{aspect-ratio:1/1 !important;object-fit:cover !important;border-radius:50% !important}
+.shelf-card .pw,.browse-card .pw{display:block;aspect-ratio:1/1}
+.shelf-card .pw img,.browse-card .pw img{width:100%;height:100% !important}
+.rec-card img{width:100%;height:auto !important}
 </style>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
 <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon.png" />
