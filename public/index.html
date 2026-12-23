@@ -1826,11 +1826,27 @@ function renderThemes(){
     box.appendChild(b);
   });
 }
+var sampleList = [];
 function playArtistTop(name){
   var a = artistByName(name); if(!a) return;
-  /* Show the artist page at once (dead-click fix, Dec 12, 2026): waiting
-     for the track file before any visual change made taps look dead. */
-  showArtist(name).then(function(){ if(a.tracks && a.tracks.length) playTrack("artist", 0); });
+  /* Tam Dec 23, 2026: blue play button plays a sample first — his top
+     track right here, staying on the home page. Tapping the portrait
+     still opens his page. Top track is in the index, so it starts at
+     once; his full list loads behind it so Next keeps playing him. */
+  currentArtist = a;
+  if(a.top && a.top.src){
+    sampleList = [{id:a.top.id, title:a.top.title, img:a.top.img, src:a.top.src, artist:a.name, avatar:a.avatar, slug:a.slug}];
+    playTrack("sample", 0);
+    loadArtistTracks(a).then(function(){
+      if(currentArtist !== a || !a.tracks || !a.tracks.length) return;
+      if(!audio.currentSrc || audio.currentSrc.indexOf(encodeURI(a.top.src.split("/").pop())) === -1 && audio.src !== a.top.src) return;
+      var full = a.tracks.map(function(t){ return {id:t.id, title:t.title, img:t.img, src:t.src, artist:a.name, avatar:a.avatar, slug:a.slug}; });
+      var idx = full.findIndex(function(t){ return t.id === a.top.id; });
+      currentPlayList = full; currentIdx = idx > -1 ? idx : 0;
+    });
+    return;
+  }
+  loadArtistTracks(a).then(function(){ if(a.tracks && a.tracks.length) playTrack("artist", 0); });
 }
 
 /* shareable URLs + SEO, like GF (Dec 9, 2026): opening an artist
@@ -2122,7 +2138,7 @@ function renderLibrary(){
 }
 
 /* nav + tab bar */
-$("brandHome").addEventListener("click", function(e){ e.preventDefault(); showHome(); });
+$("brandHome").addEventListener("click", function(e){ e.preventDefault(); showHome(); window.scrollTo({top:0, behavior:"smooth"}); });
 document.querySelectorAll(".nav a").forEach(function(a){
   a.addEventListener("click", function(e){
     var href = a.getAttribute("href") || "";
@@ -2185,6 +2201,7 @@ var audio = $("audio");
 function listFor(name){
   if(name === "trending") return trending;
   if(name === "artist" && currentArtist) return (currentArtist.tracks || []).map(function(t){ return {id:t.id, title:t.title, img:t.img, src:t.src, artist:currentArtist.name, avatar:currentArtist.avatar, slug:currentArtist.slug}; });
+  if(name === "sample") return sampleList;
   if(name === "tag") return tagPageList;
   if(name === "msearch") return mSearchList;
   return currentList;
@@ -2521,8 +2538,14 @@ applyRoute();
     if(inp){ inp.scrollIntoView({behavior:"smooth",block:"center"}); if(focus) setTimeout(function(){ inp.focus(); }, 450); }
   }
   function playSomething(){
-    var btns = document.querySelectorAll("[data-play], .shelf-card .card-play");
-    for(var i=0;i<btns.length;i++){ if(btns[i].offsetParent !== null){ btns[i].click(); return; } }
+    /* Skip Continue listening cards: they play a saved track directly and
+       used to leave the bottom player saying "Nothing playing yet" with
+       no artist link. Start from New boys (the pinned lineup) instead. */
+    var btns = document.querySelectorAll("#newRow .card-play, [data-play], .shelf-card .card-play");
+    for(var i=0;i<btns.length;i++){
+      if(btns[i].closest && btns[i].closest("#continueShelf")) continue;
+      if(btns[i].offsetParent !== null){ btns[i].click(); return; }
+    }
     scrollToSearch(false);
   }
   // Big play + search buttons under the hero (Clarity: GF home play/search got ~4 taps/week)
@@ -2626,8 +2649,31 @@ applyRoute();
       card.addEventListener("click",function(){
         var a=document.getElementById("audio"); if(!a) return;
         a.src=t.src;
-        var mt=document.getElementById("miniTitle"), ma=document.getElementById("miniArtist"), mf=document.getElementById("miniFace");
-        if(mt) mt.textContent=t.title; if(ma) ma.textContent=t.artist; if(mf) mf.src=t.img;
+        var artistName=(t.artist||"").split(" \u2022")[0];
+        var slug=t.slug||"";
+        if(!slug && typeof artistByName==="function"){ var ar=artistByName(artistName); if(ar) slug=ar.slug||""; }
+        if(!slug) slug=artistName.toLowerCase().replace(/[^a-z0-9]+/g,"");
+        function set(id,fn){ var el=document.getElementById(id); if(el) fn(el); }
+        set("pName",function(el){ el.textContent=t.title; });
+        set("pLine",function(el){ el.textContent=t.artist; });
+        set("pFace",function(el){ el.src=t.img; el.alt=artistName+" portrait"; });
+        set("pMeta",function(el){ el.hidden=false; });
+        set("pArtistLink",function(el){ el.href="https://www.boyfriendasmr.com/u/"+slug; el.textContent="u/"+slug; });
+        set("pAudioLink",function(el){
+          if(t.id){ el.href="https://www.boyfriendasmr.com/t/"+t.id; el.textContent="boyfriendasmr.com/t/"+t.id; el.style.display=""; }
+          else { el.removeAttribute("href"); el.textContent=""; el.style.display="none"; }
+        });
+        set("miniTitle",function(el){ el.textContent=t.title; });
+        set("miniArtist",function(el){ el.textContent=t.artist; });
+        set("miniFace",function(el){ el.src=t.img; });
+        set("fpTitle",function(el){ el.textContent=t.title; });
+        set("fpArtist",function(el){ el.textContent=t.artist; });
+        set("fpArt",function(el){ el.src=t.img; });
+        set("fpArtistLink",function(el){ el.hidden=false; el.href="https://www.boyfriendasmr.com/u/"+slug; el.textContent="u/"+slug; });
+        set("fpAudioLink",function(el){
+          if(t.id){ el.hidden=false; el.href="https://www.boyfriendasmr.com/t/"+t.id; el.textContent="boyfriendasmr.com/t/"+t.id; }
+          else el.hidden=true;
+        });
         var mp=document.getElementById("miniPlayer"); if(mp) mp.classList.add("show");
         a.play().catch(function(){});
       });
@@ -2639,7 +2685,10 @@ applyRoute();
   function recordRecent(){
     var mt=document.getElementById("miniTitle"), ma=document.getElementById("miniArtist"), mf=document.getElementById("miniFace");
     if(!mt||!audio.currentSrc) return;
-    var t={title:mt.textContent,artist:ma?ma.textContent:"",img:mf?mf.src:"",src:audio.currentSrc};
+    var pal=document.getElementById("pArtistLink"), paud=document.getElementById("pAudioLink");
+    var t={title:mt.textContent,artist:ma?ma.textContent:"",img:mf?mf.src:"",src:audio.currentSrc,
+      slug:pal?(pal.getAttribute("href")||"").split("/u/")[1]||"":"",
+      id:paud?(paud.getAttribute("href")||"").split("/t/")[1]||"":""};
     if(!t.title||/nothing playing/i.test(t.title)) return;
     var list=loadRecent().filter(function(x){return x.src!==t.src;});
     list.unshift(t); list=list.slice(0,10);
