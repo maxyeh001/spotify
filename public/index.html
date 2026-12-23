@@ -659,7 +659,8 @@
     .mini-player img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--pink-tint)}
     .mini-player .mt{min-width:0;flex:1}
     .mini-player .mt b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mini-player .mt p{margin:0;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mini-player .mt p,.mini-player .mini-artist-link{display:block;margin:0;color:var(--muted);font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-underline-offset:2px;padding:2px 0}
+    .mini-player .mp-seek input{height:28px;cursor:pointer}
     .mini-player .mp-seek{display:flex;align-items:center;gap:8px;width:100%;padding:0 3px 0 6px;color:var(--muted);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
     .mini-player .mp-seek input{flex:1;min-width:0}
     #miniPlayBtn{width:42px;height:42px;border-radius:50%;background:var(--pink);color:#fff;border:none;font-size:16px;flex:none;display:grid;place-items:center}
@@ -1177,14 +1178,14 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
 </div>
 
 <!-- ============ MOBILE: mini-player, full player, tab bar (≤700px) ============ -->
-<button class="mini-player catalog-ui" id="miniPlayer" type="button" aria-label="Open the full player">
+<div class="mini-player catalog-ui" id="miniPlayer" role="button" tabindex="0" aria-label="Open the full player">
   <span class="mp-row">
     <img id="miniFace" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
-    <span class="mt"><b id="miniTitle">Nothing playing yet</b><p id="miniArtist">Pick a track or a boy to start listening</p></span>
+    <span class="mt"><b id="miniTitle">Nothing playing yet</b><a id="miniArtist" class="mini-artist-link" href="#">Pick a track or a boy to start listening</a></span>
     <span id="miniPlayBtn" role="button" aria-label="Play or pause">▶</span>
   </span>
   <span class="mp-seek"><span id="miniCur">0:00</span><input type="range" id="miniSeek" min="0" max="1000" value="0" aria-label="Seek"><span id="miniDur">0:00</span></span>
-</button>
+</div>
 <div class="full-player catalog-ui" id="fullPlayer" aria-hidden="true">
   <button class="fp-close" id="fpClose" type="button" aria-label="Close the full player">⌄</button>
   <img class="fp-art" id="fpArt" src="/assets/portraits/professor-cal.webp" alt="Professor Cal portrait">
@@ -1522,7 +1523,7 @@ function makeShelfCard(a, added){
     + (added ? '<span class="added">Added ' + esc(added) + '</span>' : '');
   c.addEventListener("click", function(e){
     if(e.target.closest(".card-play")){ e.preventDefault(); playArtistTop(a.name); return; }
-    e.preventDefault(); showArtist(a.name);
+    e.preventDefault(); playArtistTop(a.name); showArtist(a.name);
   });
   return c;
 }
@@ -1563,8 +1564,9 @@ function renderShelves(){
     sec.innerHTML = '<div class="shelf-head"><h3>' + esc(sh.title) + ' <span class="jp">' + esc(sh.jp) + '</span></h3><button class="see-all" type="button">See all</button></div><div class="shelf-row"></div>';
     sec.querySelector(".see-all").addEventListener("click", function(){ openBrowse(sh); });
     var row = sec.querySelector(".shelf-row");
-    pinnedArtists().forEach(function(a){ row.appendChild(makeShelfCard(a)); });
+    if(sh.id==="companions"){ pinnedArtists().forEach(function(a){ _homeSeen[a.name]=true; row.appendChild(makeShelfCard(a)); }); }
     takeFresh(sh.list(), 18).forEach(function(a){ row.appendChild(makeShelfCard(a)); });
+    if(!row.children.length) sec.style.display="none";
     box.appendChild(sec);
   });
 }
@@ -1573,13 +1575,11 @@ function renderNewFav(){
      renderShelves() runs after this and continues the same seen-set. */
   _homeSeen = {};
   var nr = $("newRow"); nr.innerHTML = "";
-  pinnedArtists().forEach(function(a){ _homeSeen[a.name] = true; nr.appendChild(makeShelfCard(a)); });
   NEW_BOYS.forEach(function(name){
     var a = artistByName(name);
     if(a && !_homeSeen[a.name]){ _homeSeen[a.name] = true; nr.appendChild(makeShelfCard(a, NEW_BOY_DATES[name] || "Dec 7, 2026")); }
   });
   var fr = $("favRow"); fr.innerHTML = "";
-  pinnedArtists().forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
   takeFresh(sortedArtists("popular"), 14).forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
 }
 
@@ -1615,7 +1615,7 @@ function renderBrowse(){
     }
     var c = document.createElement("button"); c.className = "browse-card"; c.type = "button";
     c.innerHTML = '<img src="' + esc(a.avatar || "") + '" alt="' + esc(a.name) + ' portrait" loading="lazy" decoding="async" width="240" height="240"><h3>' + esc(a.name) + '</h3><p>' + a.total + ' tracks • ' + esc(a.char || "ASMR") + '</p>';
-    c.addEventListener("click", function(){ showArtist(a.name); });
+    c.addEventListener("click", function(){ playArtistTop(a.name); showArtist(a.name); });
     g.appendChild(c);
   });
   $("browseMore").style.display = list.length > browseLimit ? "" : "none";
@@ -2225,7 +2225,9 @@ function syncMobilePlayer(){
   mini.classList.toggle("show", !!playerEngaged);
   $("miniFace").src = currentAvatar || $("pFace").src;
   $("miniTitle").textContent = $("pName").textContent;
-  $("miniArtist").textContent = $("pLine").textContent;
+  var _ma=$("miniArtist"), _pal=$("pArtistLink");
+  if(_pal && _pal.textContent && _pal.textContent!=="u/"){ _ma.textContent=$("pLine").textContent.split(" \u2022")[0]; _ma.href=_pal.href; _ma.dataset.artist=_ma.textContent; }
+  else { _ma.textContent=$("pLine").textContent; _ma.removeAttribute("href"); delete _ma.dataset.artist; }
   var ic = audio.paused ? "▶" : "❚❚";
   $("miniPlayBtn").textContent = ic;
   $("fpPlay").textContent = ic;
@@ -2264,7 +2266,7 @@ function playTrack(listName, idx){
   var art = artistByName(t.artist);
   var av = t.avatar || (art && art.avatar) || "";
   currentAvatar = av;
-  audio.src = t.src;
+  audio.preload = "auto"; audio.src = t.src;
   $("pFace").src = t.img || av || ""; $("pFace").alt = t.artist + " portrait";
   $("pName").textContent = t.title;
   var tg = trackTags(t);
@@ -2275,7 +2277,7 @@ function playTrack(listName, idx){
   $("pAudioLink").href = trackUrl(t); $("pAudioLink").textContent = trackUrlShort(t);
   $("miniFace").src = t.img || av || ""; $("miniFace").alt = t.artist + " portrait";
   $("miniTitle").textContent = t.title;
-  $("miniArtist").textContent = t.artist;
+  $("miniArtist").textContent = t.artist; $("miniArtist").href = "https://www.boyfriendasmr.com/u/" + (t.slug || ""); $("miniArtist").dataset.artist = t.artist;
   $("fpArt").src = t.img || av || ""; $("fpArt").alt = t.artist + " portrait";
   $("fpTitle").textContent = t.title;
   $("fpArtist").textContent = t.artist;
@@ -2346,11 +2348,11 @@ $("vol").addEventListener("input", function(){ setVolume(parseInt($("vol").value
 $("fpVol").addEventListener("input", function(){ setVolume(parseInt($("fpVol").value, 10)); });
 audio.addEventListener("play", updatePlayBtn);
 audio.addEventListener("pause", updatePlayBtn);
-audio.addEventListener("loadedmetadata", syncSeekInputs);
-audio.addEventListener("timeupdate", syncSeekInputs);
+["loadedmetadata","durationchange","canplay","seeked","timeupdate"].forEach(function(ev){ audio.addEventListener(ev, syncSeekInputs); });
 audio.addEventListener("ended", function(){ playNext(1); });
 audio.volume = 0.9;
-$("miniPlayer").addEventListener("click", function(){
+$("miniArtist").addEventListener("click", function(e){ e.stopPropagation(); e.preventDefault(); if(this.dataset.artist) showArtist(this.dataset.artist); });
+$("miniPlayer").addEventListener("click", function(e){ if(e.target.closest("#miniSeek,#miniPlayBtn,#miniArtist")) return;
   syncMobilePlayer();
   $("fullPlayer").classList.add("open");
   $("fullPlayer").setAttribute("aria-hidden", "false");
@@ -2618,9 +2620,9 @@ applyRoute();
   var css = ".mood-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}"
     + ".mood-chips::-webkit-scrollbar{display:none}"
     + ".mood-chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:13.5px;padding:8px 15px;border-radius:99px;cursor:pointer;min-height:38px}"
-    + ".mood-chips button:active{background:var(--pink);color:#fff}"
+    + ".mood-chips button:active,.mood-chips button.on{background:var(--pink);color:#fff}"
     + "#continueShelf{margin-top:14px}"
-    + ".install-btn{background:var(--pink) !important;color:#fff !important;border-color:var(--pink) !important}";
+;
   var st=document.createElement("style"); st.textContent=css; document.head.appendChild(st);
   var home=document.getElementById("homeView"); if(!home) return;
   var banner=home.querySelector(".banner");
@@ -2629,6 +2631,7 @@ applyRoute();
     var b=document.createElement("button"); b.type="button"; b.textContent=term;
     b.addEventListener("click",function(){
       var tab=document.querySelector('[data-mtab="search"]'); if(tab) tab.click();
+      chips.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x===b); });
       setTimeout(function(){ var i=document.getElementById("mSearchInput"); if(i){ i.value=term; i.dispatchEvent(new Event("input",{bubbles:true})); } },300);
     });
     chips.appendChild(b);
@@ -2641,6 +2644,8 @@ applyRoute();
     var list=loadRecent(), row=document.getElementById("continueRow");
     if(!list.length){ cont.style.display="none"; return; }
     cont.style.display=""; row.innerHTML="";
+    var _seenA={}; list=list.filter(function(t){ var k=((t.artist||"").split(" \u2022")[0]||t.title||"").toLowerCase(); if(_seenA[k]) return false; _seenA[k]=1; return true; });
+    if(!list.length){ cont.style.display="none"; return; }
     list.forEach(function(t){
       var card=document.createElement("button"); card.type="button"; card.className="shelf-card";
       card.innerHTML='<span class="pw"><img alt="' + esc(t.artist || "") + ' portrait" src="'+t.img+'"><span class="card-play">▶</span></span><b></b>';
@@ -2690,24 +2695,13 @@ applyRoute();
       slug:pal?(pal.getAttribute("href")||"").split("/u/")[1]||"":"",
       id:paud?(paud.getAttribute("href")||"").split("/t/")[1]||"":""};
     if(!t.title||/nothing playing/i.test(t.title)) return;
-    var list=loadRecent().filter(function(x){return x.src!==t.src;});
+    var list=loadRecent().filter(function(x){return x.src!==t.src && ((x.artist||"").split(" \u2022")[0].toLowerCase()!==((t.artist||"").split(" \u2022")[0].toLowerCase()));});
     list.unshift(t); list=list.slice(0,10);
     try{ localStorage.setItem("recentTracks",JSON.stringify(list)); }catch(e){}
     renderRecent();
   }
   if(audio){ audio.addEventListener("play",recordRecent); audio.addEventListener("loadstart",function(){ setTimeout(recordRecent,400); }); }
-  var deferred=null;
-  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; showInstall(); });
-  function showInstall(){
-    if(document.querySelector(".install-btn")) return;
-    var b=document.createElement("button"); b.type="button"; b.className="install-btn"; b.textContent="⬇ Install app";
-    b.addEventListener("click",function(){
-      if(deferred){ deferred.prompt(); deferred.userChoice.then(function(){ deferred=null; b.remove(); }); }
-      else alert("To install: tap Share, then 'Add to Home Screen'.");
-    });
-    chips.insertBefore(b,chips.firstChild);
-  }
-  if(/iphone|ipad/i.test(navigator.userAgent) && !window.navigator.standalone) showInstall();
+  /* Install-app removed Dec 23, 2026 (Tam: no apps) */
 })();
 </script>
 </body>
