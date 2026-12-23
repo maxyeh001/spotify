@@ -1295,7 +1295,7 @@ function totalTracks(){
 function calTracks(){ if(!CAL || !CAL.tracks) return []; return CAL.tracks.map(function(t){ return {id:t.id, title:t.title, img:t.img, src:t.src, artist:CAL.name, avatar:CAL.avatar, slug:CAL.slug}; }); }
 /* Pinned boys (Tam, Dec 18, 2026): AugustInTheWinter + Professor Cal
    hold the first 2 spots in every list and shelf. */
-var PINNED = ["AugustInTheWinter", "Professor Cal"];
+var PINNED = ["AugustInTheWinter", "Professor Cal", "BloomingVA"];
 function pinnedArtists(){ return PINNED.map(function(n){ return artistByName(n); }).filter(Boolean); }
 function calFirst(list){
   var pin = pinnedArtists().filter(function(a){ return list.indexOf(a) > -1; });
