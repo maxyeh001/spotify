@@ -1584,6 +1584,7 @@ function renderNewFav(){
     var a = artistByName(name);
     if(a && !_homeSeen[a.name]){ _homeSeen[a.name] = true; nr.appendChild(makeShelfCard(a, NEW_BOY_DATES[name] || "Dec 7, 2026")); }
   });
+  pinnedArtists().forEach(function(a){ _homeSeen[a.name]=true; }); /* pinned trio lives in companions only */
   var fr = $("favRow"); fr.innerHTML = "";
   takeFresh(sortedArtists("popular"), 14).forEach(function(a){ fr.appendChild(makeShelfCard(a)); });
 }
