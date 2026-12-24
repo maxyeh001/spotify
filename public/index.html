@@ -2852,15 +2852,13 @@ ready(function(){
     return false;
   }
   // 1) Idle player tap starts Play something (capture beats the old scroll-to-search / empty full-player handlers)
-  ["miniPlayer","player"].forEach(function(id){
-    var el=document.getElementById(id); if(!el) return;
-    el.addEventListener("click",function(e){
-      if(!isIdle()) return;
-      if(e.target.closest("#miniSeek,input")) return;
-      e.preventDefault(); e.stopImmediatePropagation();
-      playSomething();
-    },true);
-  });
+  document.addEventListener("click",function(e){
+    if(!e.target.closest("#miniPlayer,#player")) return;
+    if(!isIdle()) return;
+    if(e.target.closest("#miniSeek,input")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    playSomething();
+  },true);
   // 2) Search tap opens Search tab ready to type
   function openSearch(){
     var mobile=window.innerWidth<=700;
