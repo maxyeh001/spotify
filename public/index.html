@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+/* ResizeObserver loop fix Dec 23 2026: site code uses no ResizeObserver;
+   the analytics tags (Clarity/Contentsquare) do, and their callbacks can
+   resize observed elements in the same frame, which browsers report as
+   "ResizeObserver loop limit exceeded" JS errors in Clarity. Deferring
+   observer callbacks to the next animation frame breaks the loop properly
+   (notifications still delivered, one frame later). */
+(function(){var RO=window.ResizeObserver;if(!RO||RO.__rafGuard)return;
+function Guarded(cb){var pending=false,last=null,obs;
+obs=new RO(function(entries){last=entries;if(pending)return;pending=true;
+requestAnimationFrame(function(){pending=false;cb(last,obs);});});
+this.observe=function(t,o){obs.observe(t,o);};
+this.unobserve=function(t){obs.unobserve(t);};
+this.disconnect=function(){obs.disconnect();};}
+Guarded.__rafGuard=true;window.ResizeObserver=Guarded;})();
+</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <script>
