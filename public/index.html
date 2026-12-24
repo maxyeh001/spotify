@@ -2842,10 +2842,13 @@ ready(function(){
     return /nothing playing/i.test(title) || !(a&&(a.currentSrc||a.src));
   }
   function playSomething(){
+    var btns=document.querySelectorAll("#newRow .card-play,[data-play],.shelf-card .card-play,.card-play");
+    for(var i=0;i<btns.length;i++){
+      if(btns[i].closest && btns[i].closest("#continueShelf")) continue;
+      btns[i].click(); return true;
+    }
     var p=document.querySelector(".cta-play");
     if(p){ p.click(); return true; }
-    var b=document.querySelector("#newRow .card-play,[data-play],.shelf-card .card-play,.card-play");
-    if(b){ b.click(); return true; }
     return false;
   }
   // 1) Idle player tap starts Play something (capture beats the old scroll-to-search / empty full-player handlers)
@@ -2867,9 +2870,9 @@ ready(function(){
       var tab=document.querySelector('[data-mtab="search"]');
       if(tab) tab.click();
     }
-    inp.focus({preventScroll:false});
-    setTimeout(function(){ inp.focus({preventScroll:false}); },60);
-    setTimeout(function(){ inp.focus({preventScroll:false}); },350);
+    inp.focus();
+    setTimeout(function(){ inp.focus(); },60);
+    setTimeout(function(){ inp.focus(); },350);
   }
   document.addEventListener("click",function(e){
     var cta=e.target.closest(".cta-search");
