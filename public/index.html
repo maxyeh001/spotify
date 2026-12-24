@@ -2726,5 +2726,101 @@ applyRoute();
   /* Install-app removed Dec 23, 2026 (Tam: no apps) */
 })();
 </script>
+<!-- Fix everything Dec 23 2026: dead taps, quick backs, rage clicks, tap speed -->
+<style id="fixEverythingCss">
+button,a,input,[role="button"]{touch-action:manipulation}
+.nav a,.show-all-link,.chip,.mood-chip,[data-chip],.cta-play,.cta-search{min-height:48px}
+.chip,.mood-chip,[data-chip]{min-width:48px;padding-top:12px;padding-bottom:12px}
+.cta-play,.cta-search{min-height:52px}
+.show-all-link{display:inline-flex;align-items:center;padding:10px 6px}
+.sec-head h2,.shelf-title,.row-title{cursor:pointer}
+h1,.hero-sub,.hero-meta .kicker{cursor:pointer}
+button:active,a:active,.hub-card:active,.card:active{opacity:.75}
+.tap-feedback{transform:scale(.97);transition:transform .08s}
+#miniPlayer.is-loading #miniTitle::after{content:" — loading…";opacity:.75}
+#miniPlayer.is-playing{box-shadow:0 -2px 18px rgba(0,0,0,.35)}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.mommy-entry{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.mommy-entry a{display:inline-flex;align-items:center;min-height:52px;padding:12px 18px;border-radius:999px;font-weight:900;text-decoration:none}
+.mommy-entry .mommy-main{background:#b04a72;color:#fff}
+.mommy-entry .mommy-alt{border:2px solid #b04a72;color:inherit}
+</style>
+<script>
+(function(){
+if(window.__fixEverythingDec23) return; window.__fixEverythingDec23=true;
+function ready(fn){ if(document.readyState!=="loading") fn(); else document.addEventListener("DOMContentLoaded",fn); }
+ready(function(){
+  var audio=document.getElementById("audio");
+  var mini=document.getElementById("miniPlayer");
+  // Instant visual feedback on every tap (rage clicks: people tap again when nothing visibly happens)
+  document.addEventListener("pointerdown",function(e){
+    var t=e.target.closest("button,a,.hub-card,.card,.chip,[data-chip],h2");
+    if(!t) return; t.classList.add("tap-feedback");
+    setTimeout(function(){t.classList.remove("tap-feedback");},160);
+  },{passive:true});
+  // Visible playing / loading state in the mini player
+  if(audio && mini){
+    audio.addEventListener("waiting",function(){mini.classList.add("is-loading");});
+    audio.addEventListener("loadstart",function(){ if(audio.src) mini.classList.add("is-loading"); });
+    audio.addEventListener("playing",function(){mini.classList.remove("is-loading");mini.classList.add("is-playing");});
+    audio.addEventListener("pause",function(){mini.classList.remove("is-playing");});
+    audio.addEventListener("canplay",function(){mini.classList.remove("is-loading");});
+  }
+  // Faster play start: warm the top track's audio metadata on idle (metadata only, no full download)
+  function warmTopTrack(){
+    try{
+      var src=null;
+      if(window.currentSong && currentSong.src) src=currentSong.src;
+      if(!src && typeof SONGS!=="undefined" && SONGS && SONGS.length){
+        var pop=SONGS.slice().sort(function(a,b){return (b.plays||0)-(a.plays||0);});
+        if(pop[0]) src=pop[0].src;
+      }
+      if(!src){
+        var el=document.querySelector("[data-src]"); if(el) src=el.getAttribute("data-src");
+      }
+      if(src && !document.querySelector('link[data-warm-audio]')){
+        var l=document.createElement("link"); l.rel="preload"; l.as="audio"; l.href=src; l.setAttribute("data-warm-audio","1");
+        document.head.appendChild(l);
+      }
+    }catch(e){}
+  }
+  if("requestIdleCallback" in window) requestIdleCallback(warmTopTrack,{timeout:3000});
+  else setTimeout(warmTopTrack,1500);
+  // Dead taps: section / row headings go to that row's See all or first card
+  document.querySelectorAll(".sec-head h2, .shelf-title, .row-title").forEach(function(h){
+    h.setAttribute("role","button"); h.setAttribute("tabindex","0");
+    function go(){
+      var sec=h.closest("section")||h.parentElement;
+      var all=sec && sec.querySelector(".show-all-link, a[href]");
+      if(all){ all.click(); return; }
+      if(sec) sec.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    h.addEventListener("click",function(e){ if(e.target.closest("a,button")) return; go(); });
+    h.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){e.preventDefault();go();} });
+  });
+  // Dead taps: hero title / subtitle / kicker start Play something
+  document.querySelectorAll("h1,.hero-sub,.hero-meta .kicker,.kicker").forEach(function(el){
+    el.addEventListener("click",function(e){
+      if(e.target.closest("a,button")) return;
+      var p=document.querySelector(".cta-play"); if(p) p.click();
+    });
+  });
+  // GF www only: clear above-the-fold entry to the artists on mommy (expectation mismatch fix)
+  if(location.hostname==="www.girlfriendasmr.com" && !document.querySelector(".mommy-entry")){
+    var meta=document.querySelector(".hero-meta");
+    if(meta){
+      var wrap=document.createElement("div"); wrap.className="mommy-entry";
+      var a=document.createElement("a"); a.className="mommy-main";
+      a.href="https://mommy.girlfriendasmr.com/"; a.textContent="▶ Browse all 1,980 ASMR girls";
+wrap.appendChild(a);
+      var cta=document.querySelector(".hero-cta");
+      if(cta && cta.parentNode) cta.parentNode.insertBefore(wrap,cta.nextSibling);
+      else meta.parentNode.insertBefore(wrap,meta.nextSibling);
+    }
+  }
+});
+})();
+</script>
+
 </body>
 </html>
