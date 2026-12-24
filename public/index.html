@@ -2822,5 +2822,90 @@ wrap.appendChild(a);
 })();
 </script>
 
+<!-- Clarity fixes Dec 24, 2026 (Tam picked all 4): idle player plays, search tap focuses, GF www mommy entry bigger + top girls -->
+<style id="clarityDec24Css">
+#miniPlayer{cursor:pointer}
+.mommy-entry{flex-direction:column;align-items:stretch}
+.mommy-entry .mommy-main{justify-content:center;min-height:64px;padding:16px 22px;font-size:19px;box-shadow:0 6px 22px rgba(176,74,114,.45)}
+.top-girls{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 6px;-webkit-overflow-scrolling:touch}
+.top-girls a{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;text-decoration:none;color:inherit;font-size:12px;font-weight:700;text-align:center}
+.top-girls img{width:64px;height:64px;aspect-ratio:1/1;border-radius:50%;object-fit:cover}
+</style>
+<script>
+(function(){
+if(window.__clarityDec24) return; window.__clarityDec24=true;
+function ready(fn){ if(document.readyState!=="loading") fn(); else document.addEventListener("DOMContentLoaded",fn); }
+ready(function(){
+  function isIdle(){
+    var t=document.getElementById("miniTitle"), p=document.getElementById("pName"), a=document.getElementById("audio");
+    var title=(t&&t.textContent)||(p&&p.textContent)||"";
+    return /nothing playing/i.test(title) || !(a&&(a.currentSrc||a.src));
+  }
+  function playSomething(){
+    var p=document.querySelector(".cta-play");
+    if(p){ p.click(); return true; }
+    var b=document.querySelector("#newRow .card-play,[data-play],.shelf-card .card-play,.card-play");
+    if(b){ b.click(); return true; }
+    return false;
+  }
+  // 1) Idle player tap starts Play something (capture beats the old scroll-to-search / empty full-player handlers)
+  ["miniPlayer","player"].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    el.addEventListener("click",function(e){
+      if(!isIdle()) return;
+      if(e.target.closest("#miniSeek,input")) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      playSomething();
+    },true);
+  });
+  // 2) Search tap opens Search tab ready to type
+  function openSearch(){
+    var mobile=window.innerWidth<=700;
+    var inp=document.getElementById(mobile?"mSearchInput":"searchInput")||document.getElementById("mSearchInput")||document.getElementById("searchInput");
+    if(!inp) return;
+    if(inp.offsetParent===null){
+      var tab=document.querySelector('[data-mtab="search"]');
+      if(tab) tab.click();
+    }
+    inp.focus({preventScroll:false});
+    setTimeout(function(){ inp.focus({preventScroll:false}); },60);
+    setTimeout(function(){ inp.focus({preventScroll:false}); },350);
+  }
+  document.addEventListener("click",function(e){
+    var cta=e.target.closest(".cta-search");
+    if(cta){ e.preventDefault(); e.stopImmediatePropagation(); openSearch(); return; }
+    var wrap=e.target.closest(".search,.m-search-wrap");
+    if(wrap && !e.target.closest("input")){
+      e.preventDefault(); openSearch();
+    }
+  },true);
+  // 3) GF www only: bigger mommy entry + top girls with circle portraits (normal SEO links)
+  if(location.hostname==="www.girlfriendasmr.com"){
+    var tries=0;
+    (function addTop(){
+      var entry=document.querySelector(".mommy-entry");
+      if(!entry){ if(++tries<20) setTimeout(addTop,250); return; }
+      if(entry.querySelector(".top-girls")) return;
+      var arts=(window.GA_META&&GA_META.artists)||[];
+      var top=arts.slice().sort(function(a,b){return (b.plays||0)-(a.plays||0);}).slice(0,6);
+      if(!top.length){ if(++tries<20) setTimeout(addTop,250); return; }
+      var row=document.createElement("div"); row.className="top-girls";
+      row.setAttribute("aria-label","Top ASMR girls");
+      top.forEach(function(a){
+        var slug=String(a.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+        var link=document.createElement("a");
+        link.href="https://mommy.girlfriendasmr.com/u/"+slug;
+        var img=document.createElement("img");
+        img.src=a.img; img.alt=a.name+" portrait"; img.loading="lazy"; img.width=64; img.height=64;
+        var name=document.createElement("span"); name.textContent=a.name;
+        link.appendChild(img); link.appendChild(name); row.appendChild(link);
+      });
+      entry.appendChild(row);
+    })();
+  }
+});
+})();
+</script>
+
 </body>
 </html>
