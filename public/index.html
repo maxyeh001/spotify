@@ -2910,5 +2910,35 @@ ready(function(){
 })();
 </script>
 
+
+<style id="clarity1224">
+.search-tabs{padding:0!important;gap:0!important}
+.search-tabs button{min-height:48px!important;padding:12px 18px!important}
+.search{min-height:48px!important;cursor:text}
+.search span{pointer-events:none}
+button,a,.search-tabs,.search{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.search-tabs button:active,.search:active,.shelf-card:active{transform:scale(.98)}
+.cross-link-bar,.crosslink-bar{min-height:48px}
+#shelves{min-height:1200px}
+.shelf-row{min-height:222px}
+.shelf{content-visibility:auto;contain-intrinsic-size:auto 320px}
+#thArt,#avArt,#pFace{aspect-ratio:1}
+@media(min-width:701px){#shelves{min-height:900px}}
+</style>
+<script id="clarity1224js">
+(function(){
+ document.querySelectorAll(".search-tabs").forEach(function(t){
+  t.addEventListener("click",function(e){
+   if(e.target.closest("button"))return;
+   var bs=t.querySelectorAll("button"),best=null,bd=1e9;
+   bs.forEach(function(b){var r=b.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<bd){bd=d;best=b;}});
+   if(best)best.click();
+  });
+ });
+ document.querySelectorAll(".search").forEach(function(s){
+  s.addEventListener("click",function(){var i=s.querySelector("input");if(i&&document.activeElement!==i)i.focus();});
+ });
+})();
+</script>
 </body>
 </html>
