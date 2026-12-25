@@ -853,11 +853,12 @@ footer a{display:inline-block;padding:12px 6px;margin:-12px 0}
   .card-play{width:44px !important;height:44px !important;font-size:17px !important}
 }
 </style>
+<style id="gf-link-visible-2026-12-25">.cross-link-bar{position:sticky;top:0;z-index:60;min-height:52px;padding:10px 14px;background:#b44a6c;color:#fff;font-size:15px}.cross-link-bar a{color:#fff;font-weight:900;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;width:100%}@media(max-width:700px){.cross-link-bar{padding:6px 10px !important;font-size:14.5px !important;min-height:52px !important}}</style>
 </head>
 <body>
 <div class="petals" aria-hidden="true" id="petals"></div>
 
-<div class="cross-link-bar">Looking for the female version? <a href="https://www.girlfriendasmr.com/">🌸 Girlfriend ASMR →</a></div>
+<div class="cross-link-bar" role="navigation" aria-label="Switch to Girlfriend ASMR"><a href="https://www.girlfriendasmr.com/">Looking for female voices? 🌸 Girlfriend ASMR →</a></div>
 <div class="app">
   <!-- ============ SIDEBAR ============ -->
   <aside class="sidebar">
@@ -2640,13 +2641,7 @@ applyRoute();
 })();
 </script>
 <script>
-/* Mobile: hide cross-link bar after first 3 visits (Tam Dec 16 2026) */
-(function(){try{
-  if(!window.matchMedia("(max-width:700px)").matches) return;
-  var k="crossBarVisits", n=parseInt(localStorage.getItem(k)||"0",10)+1;
-  localStorage.setItem(k,String(n));
-  if(n>3){var b=document.querySelector(".cross-link-bar"); if(b) b.style.display="none";}
-}catch(e){}})();
+/* Cross-link bar always visible (Tam Dec 25 2026) */
 </script>
 <script>
 /* Ease of use Dec 17 2026 (Tam): mood chips, continue listening, install app */
