@@ -81,6 +81,8 @@ const nextConfig = {
       { source: "/assets/blog/index.html", destination: "/blog", permanent: true },
       { source: "/assets/blog/:slug.html", destination: "/blog/:slug", permanent: true },
       { source: "/assets/about.html", destination: "/about", permanent: true },
+      { source: "/assets/sitemap.html", destination: "/sitemap", permanent: true },
+      { source: "/assets/stats.html", destination: "/stats", permanent: true },
       // Dec 14, 2026: old /video/<slug> pages still get Google clicks but 404.
       // Send them home instead of a dead end.
       { source: "/video/:slug", destination: "/", permanent: true },
@@ -137,6 +139,8 @@ const nextConfig = {
         { source: "/api/:path*", destination: "/api/:path*" },
         { source: "/blog", destination: "/assets/blog/index.html" },
         { source: "/about", destination: "/assets/about.html" },
+        { source: "/sitemap", destination: "/assets/sitemap.html" },
+        { source: "/stats", destination: "/assets/stats.html" },
         { source: "/blog/:slug.html", destination: "/assets/blog/:slug.html" },
         { source: "/blog/:slug", destination: "/assets/blog/:slug.html" },
         { source: "/", destination: "/index.html" },

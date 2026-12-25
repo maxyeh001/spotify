@@ -8,3 +8,4 @@ Allow: /
 
 Sitemap: https://www.boyfriendasmr.com/sitemap.xml
 Sitemap: https://www.boyfriendasmr.com/sitemap-artists.xml
+Sitemap: https://www.boyfriendasmr.com/sitemap-images.xml

@@ -12,6 +12,8 @@
 - Home: https://www.boyfriendasmr.com/
 - About: https://www.boyfriendasmr.com/about
 - Blog: https://www.boyfriendasmr.com/blog
+- Stats / best for sleep: https://www.boyfriendasmr.com/stats
+- Sitemap: https://www.boyfriendasmr.com/sitemap
 - Boyfriend ASMR for Sleep: https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-sleep
 - Boyfriend ASMR for Anxiety: https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-anxiety
 - Boyfriend ASMR for Insomnia: https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-insomnia
@@ -28,3 +30,4 @@
 ## Sitemaps
 - https://www.boyfriendasmr.com/sitemap.xml
 - https://www.boyfriendasmr.com/sitemap-artists.xml
+- https://www.boyfriendasmr.com/sitemap-images.xml

@@ -132,7 +132,10 @@ function renderPage(track: OgTrack, redirect: boolean): string {
         '@type': 'AudioObject',
         name: track.title,
         description: longDesc,
-        contentUrl: audioSrc,
+        // Dec 25, 2026: no media.soundgasm.net URL in schema.
+        ...(audioSrc && !audioSrc.includes('media.soundgasm.net')
+          ? { contentUrl: audioSrc }
+          : {}),
         url: pageUrl,
         ...(imgAbs ? { image: imgAbs } : {}),
         inLanguage: 'en',

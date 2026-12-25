@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.boyfriendasmr.com/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.boyfriendasmr.com/about</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.boyfriendasmr.com/blog</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
   <url>
     <loc>https://www.boyfriendasmr.com/blog/welcome-we-are-live</loc>
@@ -55,5 +55,13 @@
   <url>
     <loc>https://www.boyfriendasmr.com/blog/boyfriend-asmr-for-insomnia</loc>
     <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.boyfriendasmr.com/sitemap</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
+  <url>
+    <loc>https://www.boyfriendasmr.com/stats</loc>
+    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>
