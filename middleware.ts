@@ -52,6 +52,7 @@ function isKnownAsset(pathname: string): boolean {
     pathname === '/assets/about.html' ||
     pathname === '/assets/sitemap.html' ||
     pathname === '/assets/stats.html' ||
+    pathname === '/assets/themes.html' ||
     pathname === '/assets/favicon.svg' ||
     pathname === '/assets/favicon.png' ||
     pathname === '/assets/favicon-16x16.png' ||
@@ -110,7 +111,7 @@ function isAllowed(pathname: string): boolean {
   const parts = pathname.split('/').filter(Boolean);
   if (parts.length === 1) {
     // /search, /trending, /blog, /about — real single-segment pages.
-    return parts[0] === 'search' || parts[0] === 'trending' || parts[0] === 'blog' || parts[0] === 'about' || parts[0] === 'sitemap' || parts[0] === 'stats';
+    return parts[0] === 'search' || parts[0] === 'trending' || parts[0] === 'blog' || parts[0] === 'about' || parts[0] === 'sitemap' || parts[0] === 'stats' || parts[0] === 'themes';
   }
   if (parts.length === 2) {
     const a = parts[0];
