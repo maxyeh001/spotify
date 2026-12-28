@@ -87,6 +87,7 @@ const nextConfig = {
       // Dec 14, 2026: old /video/<slug> pages still get Google clicks but 404.
       // Send them home instead of a dead end.
       { source: "/video/:slug", destination: "/", permanent: true },
+      { source: "/track/m4f-cuddling-after-a-nightmare", destination: "/t/4ac992e9-7496-4628-bda6-2fe7c224e530", permanent: true },
     ];
   },
 
